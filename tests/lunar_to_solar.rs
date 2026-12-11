@@ -116,6 +116,7 @@ fn lunar_to_solar_rejects_invalid_day_after_fake_leap_normalized_away() {
     );
 }
 
+#[cfg(feature = "astronomical")]
 #[test]
 fn lunar_to_solar_accepts_previously_out_of_generated_range_year() {
     assert_eq!(

@@ -61,6 +61,7 @@ fn solar_to_lunar_first_supported_lunar_new_year() {
     );
 }
 
+#[cfg(feature = "astronomical")]
 #[test]
 fn solar_to_lunar_day_before_old_generated_range_new_year_is_supported() {
     assert_eq!(

@@ -1,3 +1,5 @@
+#![cfg(feature = "astronomical")]
+
 //! Fixture-driven compatibility tests for the four-pillar API.
 //!
 //! Fixtures in `fixtures/four_pillars.json` are generated from `lunar-lite@0.2.8`

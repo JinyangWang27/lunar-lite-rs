@@ -1,3 +1,5 @@
+#![cfg(feature = "astronomical")]
+
 //! Error-taxonomy tests for the 2.0 split of the year-range and lunar-month
 //! error variants.
 //!

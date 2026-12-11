@@ -17,12 +17,28 @@
 //! assert_eq!(lunar_to_solar(lunar).unwrap(), solar);
 //! ```
 //!
-//! # Supported range
+//! # Backends and supported range
 //!
-//! `lunar-lite` uses a small internal astronomical backend for new-moon and
-//! solar-term calculation, with tyme4rs-compatible calendar behaviour. Portions
-//! of the astronomical calculation kernel are adapted from MIT-licensed
-//! `6tail/tyme4rs`; see `THIRD_PARTY_LICENSES.md`.
+//! `lunar-lite` has two calendar backends:
+//!
+//! - A compact **lunar-year table** for lunar years `1850..=2150` (about 1 KiB
+//!   of data, integer-only lookups). It is always compiled in and answers
+//!   every date it covers.
+//! - A small **astronomical backend** (`astronomical` feature, on by default)
+//!   for new-moon and solar-term calculation, with tyme4rs-compatible calendar
+//!   behaviour. It answers dates outside the table and powers the solar-term,
+//!   four-pillar and LiChun APIs. Portions of its kernel are adapted from
+//!   MIT-licensed `6tail/tyme4rs`; see `THIRD_PARTY_LICENSES.md`.
+//!
+//! The table is generated from the astronomical backend, with one documented
+//! exception: eleven lunar months between 1906 and 1957 start on the date
+//! published by the Hong Kong Observatory rather than one day off, where the
+//! tyme4rs-compatible model disagrees with the historical calendar (for
+//! example, it put the 1954 Spring Festival on February 4 instead of
+//! February 3). The list, with sources, is in
+//! `data/lunar_table/corrections.txt`.
+//!
+//! With the default features:
 //!
 //! - Solar conversion supports Gregorian years `1..=9999`.
 //! - Lunar-month facts ([`leap_month`], [`lunar_month_days`]) accept lunar years
@@ -45,6 +61,13 @@
 //! should be read as "what the tyme-compatible model computes," not as
 //! ground truth.
 //!
+//! Without the `astronomical` feature (`default-features = false`), every
+//! conversion and lunar-month API covers lunar years `1850..=2150` (solar dates
+//! `1850-02-12..=2151-02-15`). Dates outside
+//! it return [`LunarError::SolarYearOutOfRange`] or
+//! [`LunarError::LunarYearOutOfRange`]. Results inside the range are identical
+//! with or without the feature.
+//!
 //! # Lunar month helpers
 //!
 //! `leap_month`, `has_leap_month`, `lunar_month_days`, and
@@ -64,37 +87,55 @@
 //! Note: this does **not** change [`YearDivide::Exact`] semantics in the
 //! four-pillar API, which remains date-level for compatibility.
 //!
+//! Requires the `astronomical` feature (on by default).
+//!
 //! ```
+//! # #[cfg(feature = "astronomical")] {
 //! use lunar_lite::li_chun_datetime;
 //!
 //! let dt = li_chun_datetime(2000).unwrap();
 //! assert_eq!((dt.date.year, dt.date.month, dt.date.day), (2000, 2, 4));
 //! assert_eq!((dt.hour, dt.minute, dt.second), (20, 40, 24));
+//! # }
 //! ```
 //!
 //! # Features
 //!
+//! - `astronomical` (default): the astronomical backend. Extends conversion to
+//!   solar years `1..=9999` and enables [`four_pillars_from_solar_date`],
+//!   [`four_pillars_from_solar_date_with_options`] and [`li_chun_datetime`].
+//!   Without it, the crate is table-only: a fraction of the code size, and
+//!   conversions cost a few nanoseconds instead of about a microsecond.
 //! - `serde`: derive `Serialize`/`Deserialize` for the public date and
 //!   stem-branch types.
 
+#![cfg_attr(docsrs, feature(doc_cfg))]
+
+#[cfg(feature = "astronomical")]
 mod astronomical;
 mod calendar;
 mod convert;
 mod date;
 mod error;
+#[cfg(feature = "astronomical")]
 mod four_pillars;
 mod julian_day;
 mod lunar_month;
 mod normalize;
 mod sexagenary;
+#[cfg(feature = "astronomical")]
 mod solar_term_datetime;
+#[cfg(feature = "astronomical")]
 mod solar_terms;
 mod stem_branch;
+mod table;
 mod time_index;
 
 pub use convert::{lunar_to_solar, solar_to_lunar};
 pub use date::{LunarDate, SolarDate};
 pub use error::{LunarError, StemBranchError};
+#[cfg(feature = "astronomical")]
+#[cfg_attr(docsrs, doc(cfg(feature = "astronomical")))]
 pub use four_pillars::{
     FourPillars, MonthDivide, StemBranchOptions, YearDivide, four_pillars_from_solar_date,
     four_pillars_from_solar_date_with_options,
@@ -102,6 +143,8 @@ pub use four_pillars::{
 pub use lunar_month::{has_leap_month, leap_month, lunar_month_days, validate_lunar_date};
 pub use normalize::normalize_lunar_date;
 pub use sexagenary::{StemBranch, lunar_year_branch, lunar_year_stem, lunar_year_stem_branch};
+#[cfg(feature = "astronomical")]
+#[cfg_attr(docsrs, doc(cfg(feature = "astronomical")))]
 pub use solar_term_datetime::{SolarTermDateTime, li_chun_datetime};
 pub use stem_branch::{EARTHLY_BRANCHES, EarthlyBranch, HEAVENLY_STEMS, HeavenlyStem};
 pub use time_index::{is_early_zi, is_late_zi, time_index, time_index_to_branch};

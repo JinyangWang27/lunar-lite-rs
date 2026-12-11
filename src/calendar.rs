@@ -1,6 +1,8 @@
 // src/calendar.rs
 
-use crate::julian_day::{from_ymd_hms, is_gregorian_reform_date};
+#[cfg(feature = "astronomical")]
+use crate::julian_day::from_ymd_hms;
+use crate::julian_day::is_gregorian_reform_date;
 use crate::{LunarError, SolarDate};
 
 const MIN_SOLAR_YEAR: i32 = 1;
@@ -28,6 +30,7 @@ pub(crate) fn validate_solar_date(date: SolarDate) -> Result<(), LunarError> {
     Ok(())
 }
 
+#[cfg(feature = "astronomical")]
 pub(crate) fn days_between(start: SolarDate, end: SolarDate) -> Result<i32, LunarError> {
     validate_solar_date(start)?;
     validate_solar_date(end)?;

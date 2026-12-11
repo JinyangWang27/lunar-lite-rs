@@ -1,3 +1,5 @@
+#![cfg(feature = "astronomical")]
+
 use lunar_lite::{LunarError, SolarDate, SolarTermDateTime, li_chun_datetime};
 
 #[test]

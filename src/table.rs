@@ -1,0 +1,311 @@
+//! Compact lunar-year table for lunar years `1850..=2150`.
+//!
+//! One packed `u32` per lunar year (see `build.rs::lunar_table` for the bit
+//! layout), generated at build time from `data/lunar_table/lunar_years.txt`.
+//! That file is the astronomical backend's output with the documented
+//! historical corrections in `data/lunar_table/corrections.txt` applied; the
+//! test below re-derives it and fails if the two ever drift apart.
+//!
+//! Lookups here are integer-only and allocation-free. Every date the table
+//! covers falls after the 1582 Gregorian reform, so plain proleptic-Gregorian
+//! day arithmetic is exact.
+
+use crate::{LunarDate, SolarDate};
+
+include!(concat!(env!("OUT_DIR"), "/lunar_table.rs"));
+
+/// One lunar year of the table.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct LunarYear {
+    year: i32,
+    word: u32,
+}
+
+impl LunarYear {
+    /// The table entry for `year`, or `None` outside `1850..=2150`.
+    pub(crate) fn get(year: i32) -> Option<Self> {
+        if !(TABLE_FIRST_YEAR..=TABLE_LAST_YEAR).contains(&year) {
+            return None;
+        }
+        Some(Self {
+            year,
+            word: LUNAR_YEARS[(year - TABLE_FIRST_YEAR) as usize],
+        })
+    }
+
+    pub(crate) fn leap_month(self) -> Option<u8> {
+        let month = ((self.word >> 13) & 0xF) as u8;
+        (month != 0).then_some(month)
+    }
+
+    fn month_count(self) -> u8 {
+        if self.leap_month().is_some() { 13 } else { 12 }
+    }
+
+    /// Length of the `index`-th month of the year, in calendar order.
+    fn days_at(self, index: u8) -> u8 {
+        29 + ((self.word >> index) & 1) as u8
+    }
+
+    /// Day number (days since 1970-01-01) of lunar New Year's Day.
+    fn new_year(self) -> i32 {
+        days_from_civil(self.year, 1, 1) + ((self.word >> 17) & 0x3F) as i32
+    }
+
+    fn total_days(self) -> i32 {
+        let mask = (1u32 << self.month_count()) - 1;
+        29 * self.month_count() as i32 + (self.word & mask).count_ones() as i32
+    }
+
+    /// Calendar-order index of a month, or `None` if that (leap) month does
+    /// not exist this year.
+    fn index_of(self, month: u8, is_leap_month: bool) -> Option<u8> {
+        if !(1..=12).contains(&month) {
+            return None;
+        }
+        match (self.leap_month(), is_leap_month) {
+            (Some(leap), true) if leap == month => Some(month),
+            (_, true) => None,
+            (Some(leap), false) if month > leap => Some(month),
+            _ => Some(month - 1),
+        }
+    }
+
+    /// Length of a regular or leap month, or `None` if it does not exist.
+    pub(crate) fn month_days(self, month: u8, is_leap_month: bool) -> Option<u8> {
+        self.index_of(month, is_leap_month)
+            .map(|index| self.days_at(index))
+    }
+}
+
+/// Converts a validated solar date, or returns `None` if it falls outside the
+/// lunar years the table covers.
+pub(crate) fn solar_to_lunar(date: SolarDate) -> Option<LunarDate> {
+    if date.year < TABLE_FIRST_YEAR || date.year > TABLE_LAST_YEAR + 1 {
+        return None;
+    }
+    let day = days_from_civil(date.year, date.month, date.day);
+    // Lunar New Year falls in Jan/Feb, so the lunar year is the solar year or
+    // the one before. Solar year 2151 can only belong to lunar year 2150.
+    let mut year = LunarYear::get(date.year.min(TABLE_LAST_YEAR))?;
+    if day < year.new_year() {
+        year = LunarYear::get(year.year - 1)?;
+    }
+    let mut offset = day - year.new_year();
+    if offset >= year.total_days() {
+        return None;
+    }
+
+    let leap = year.leap_month();
+    for index in 0..year.month_count() {
+        let length = year.days_at(index) as i32;
+        if offset < length {
+            let (month, is_leap_month) = match leap {
+                Some(leap) if index == leap => (leap, true),
+                Some(leap) if index > leap => (index, false),
+                _ => (index + 1, false),
+            };
+            return Some(LunarDate {
+                year: year.year,
+                month,
+                day: (offset + 1) as u8,
+                is_leap_month,
+            });
+        }
+        offset -= length;
+    }
+    unreachable!("offset is below the year's total length")
+}
+
+/// Converts a lunar date that `normalize_lunar_date` has already validated
+/// against this table, or returns `None` if its year is outside the table.
+pub(crate) fn lunar_to_solar(date: LunarDate) -> Option<SolarDate> {
+    let year = LunarYear::get(date.year)?;
+    let index = year.index_of(date.month, date.is_leap_month)?;
+    let before: i32 = (0..index).map(|i| year.days_at(i) as i32).sum();
+    Some(civil_from_days(
+        year.new_year() + before + date.day as i32 - 1,
+    ))
+}
+
+/// Days since 1970-01-01 in the proleptic Gregorian calendar (Hinnant).
+fn days_from_civil(year: i32, month: u8, day: u8) -> i32 {
+    let (month, day) = (month as i32, day as i32);
+    let y = if month <= 2 { year - 1 } else { year };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400;
+    let mp = (month + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
+/// Inverse of [`days_from_civil`].
+fn civil_from_days(days: i32) -> SolarDate {
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + if month <= 2 { 1 } else { 0 };
+    SolarDate {
+        year,
+        month: month as u8,
+        day: day as u8,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn civil_day_arithmetic_round_trips() {
+        for days in days_from_civil(1849, 1, 1)..=days_from_civil(2152, 12, 31) {
+            let date = civil_from_days(days);
+            assert_eq!(days_from_civil(date.year, date.month, date.day), days);
+        }
+        assert_eq!(days_from_civil(1970, 1, 1), 0);
+        assert_eq!(days_from_civil(2000, 3, 1), 11_017);
+    }
+
+    #[test]
+    fn table_edges() {
+        let first = LunarYear::get(TABLE_FIRST_YEAR).unwrap();
+        assert_eq!(
+            civil_from_days(first.new_year()),
+            SolarDate {
+                year: 1850,
+                month: 2,
+                day: 12
+            }
+        );
+        assert!(LunarYear::get(TABLE_FIRST_YEAR - 1).is_none());
+        assert!(LunarYear::get(TABLE_LAST_YEAR + 1).is_none());
+
+        let last = LunarYear::get(TABLE_LAST_YEAR).unwrap();
+        let last_day = civil_from_days(last.new_year() + last.total_days() - 1);
+        let after = civil_from_days(last.new_year() + last.total_days());
+        assert_eq!(last_day.year, 2151);
+        assert!(solar_to_lunar(last_day).is_some());
+        assert!(solar_to_lunar(after).is_none());
+        assert!(
+            solar_to_lunar(SolarDate {
+                year: 1850,
+                month: 2,
+                day: 11
+            })
+            .is_none()
+        );
+    }
+
+    /// The canonical generator for `data/lunar_table/lunar_years.txt`.
+    ///
+    /// Re-derives every row from the astronomical backend, applies
+    /// `data/lunar_table/corrections.txt`, and requires the committed file to
+    /// match exactly. With `LUNAR_LITE_REGENERATE_TABLE=1` it rewrites the file
+    /// instead (then rerun without it so `build.rs` picks the new data up).
+    #[cfg(feature = "astronomical")]
+    #[test]
+    fn table_matches_astronomical_backend_plus_corrections() {
+        use crate::astronomical::lunar_month::LunarMonth;
+        use std::collections::BTreeMap;
+        use std::fmt::Write as _;
+
+        let mut corrections = BTreeMap::new();
+        for line in include_str!("../data/lunar_table/corrections.txt").lines() {
+            let line = line.split('#').next().unwrap().trim();
+            if line.is_empty() {
+                continue;
+            }
+            let f: Vec<&str> = line.split_whitespace().collect();
+            let d: Vec<i32> = f[3].split('-').map(|x| x.parse().unwrap()).collect();
+            let key = (
+                f[0].parse::<i32>().unwrap(),
+                f[1].parse::<u8>().unwrap(),
+                f[2] == "1",
+            );
+            corrections.insert(key, days_from_civil(d[0], d[1] as u8, d[2] as u8));
+        }
+
+        // Month starts in calendar order for lunar years 1850..=2151.
+        let mut starts: Vec<((i32, u8, bool), i32)> = Vec::new();
+        for year in TABLE_FIRST_YEAR..=TABLE_LAST_YEAR + 1 {
+            let leap = crate::astronomical::lunar_year::leap_month(year).unwrap();
+            for month in 1..=12u8 {
+                let mut variants = vec![false];
+                if leap == Some(month) {
+                    variants.push(true);
+                }
+                for is_leap in variants {
+                    let code = if is_leap { -(month as i8) } else { month as i8 };
+                    let first = LunarMonth::from_ym(year, code)
+                        .unwrap()
+                        .first_solar_date()
+                        .unwrap();
+                    let mut start = days_from_civil(first.year, first.month, first.day);
+                    if let Some(&fixed) = corrections.get(&(year, month, is_leap)) {
+                        assert_eq!(
+                            (fixed - start).abs(),
+                            1,
+                            "corrections move a month by one day"
+                        );
+                        start = fixed;
+                    }
+                    starts.push(((year, month, is_leap), start));
+                }
+            }
+        }
+        let applied = starts
+            .iter()
+            .filter(|(key, _)| corrections.contains_key(key))
+            .count();
+        assert_eq!(
+            applied,
+            corrections.len(),
+            "every correction must name an existing month"
+        );
+
+        let header: String = include_str!("../data/lunar_table/lunar_years.txt")
+            .lines()
+            .take_while(|line| line.starts_with('#') || line.is_empty())
+            .map(|line| format!("{line}\n"))
+            .collect();
+        let mut expected = header;
+        let mut i = 0;
+        for year in TABLE_FIRST_YEAR..=TABLE_LAST_YEAR {
+            let new_year = civil_from_days(starts[i].1);
+            let leap = crate::astronomical::lunar_year::leap_month(year)
+                .unwrap()
+                .unwrap_or(0);
+            write!(
+                expected,
+                "{year} {:02}-{:02} {leap:>2}",
+                new_year.month, new_year.day
+            )
+            .unwrap();
+            while starts[i].0.0 == year {
+                write!(expected, " {}", starts[i + 1].1 - starts[i].1).unwrap();
+                i += 1;
+            }
+            expected.push('\n');
+        }
+
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/data/lunar_table/lunar_years.txt"
+        );
+        if std::env::var_os("LUNAR_LITE_REGENERATE_TABLE").is_some() {
+            std::fs::write(path, &expected).unwrap();
+            return;
+        }
+        assert!(
+            std::fs::read_to_string(path).unwrap() == expected,
+            "data/lunar_table/lunar_years.txt is stale; regenerate it with \
+             LUNAR_LITE_REGENERATE_TABLE=1 cargo test --lib table::tests"
+        );
+    }
+}

@@ -1,3 +1,6 @@
+// Some imports are only used by tests that need the `astronomical` feature.
+#![cfg_attr(not(feature = "astronomical"), allow(unused_imports))]
+
 use lunar_lite::{
     LunarDate, LunarError, has_leap_month, leap_month, lunar_month_days, lunar_to_solar,
     validate_lunar_date,
@@ -153,17 +156,20 @@ fn validate_lunar_date_rejects_leap_date_when_month_is_not_leap() {
 // lunar year -1 date falls before solar year 1, so it reports
 // SolarYearOutOfRange.
 
+#[cfg(feature = "astronomical")]
 #[test]
 fn leap_month_supported_at_lower_boundary() {
     assert_eq!(leap_month(-1).unwrap(), Some(11));
 }
 
+#[cfg(feature = "astronomical")]
 #[test]
 fn lunar_month_days_supported_at_lower_boundary() {
     let days = lunar_month_days(-1, 1, false).unwrap();
     assert!([29, 30].contains(&days));
 }
 
+#[cfg(feature = "astronomical")]
 #[test]
 fn lunar_to_solar_lower_boundary_is_out_of_solar_range() {
     assert_eq!(

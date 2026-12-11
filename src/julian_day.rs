@@ -1,5 +1,8 @@
 //! Julian Day utilities with tyme-compatible Julian/Gregorian reform handling.
 
+// Only the reform-date predicate is needed by a table-only build.
+#![cfg_attr(not(feature = "astronomical"), allow(dead_code))]
+
 use crate::SolarDate;
 
 /// 2000-01-01 12:00:00 UTC.

@@ -7,6 +7,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A compact lunar-year table for lunar years `1850..=2150` (about 1.2 KiB,
+  one packed `u32` per year), always compiled in. Conversions and
+  lunar-month facts inside that range are integer-only table lookups that
+  never allocate.
+- An `astronomical` cargo feature, on by default, holding the astronomical
+  backend. A table-only build (`default-features = false`) supports lunar
+  years `1850..=2150`. In a binary that only converts dates, it adds about
+  2.4 KB of native code and 17 KB of WASM, against about 100 KB and 130 KB
+  with the astronomical backend (and 14 KB / 29 KB for 0.1.0).
+
+### Fixed
+
+- Eleven lunar months between 1906 and 1957 now start on the date published
+  by the Hong Kong Observatory's Gregorian-Lunar Calendar Conversion Tables.
+  The tyme4rs-compatible astronomical model introduced in 1.1.0 started them
+  one day off; for example, it put the 1954 Spring Festival on 4 February
+  instead of 3 February. The affected months are listed, with sources, in
+  `data/lunar_table/corrections.txt`. Over 1901–2100, conversions now match
+  the Observatory's tables on every day except one 2057 month, where every
+  earlier release also differed.
+
+### Changed
+
+- Conversion results change for the 330 days in the corrected months above.
+  These are now the only intended differences from tyme4rs 1.5.0; the oracle
+  tests assert this.
+- The four-pillar API (`four_pillars_from_solar_date*`, `FourPillars`,
+  `StemBranchOptions`, `YearDivide`, `MonthDivide`), `li_chun_datetime` and
+  `SolarTermDateTime` are now behind the default `astronomical` feature.
+  Builds that already set `default-features = false` lose these items and
+  the out-of-table range unless they enable `features = ["astronomical"]`.
+- Without the `astronomical` feature, dates outside lunar years `1850..=2150`
+  (solar `1850-02-12..=2151-02-15`) return `SolarYearOutOfRange` or
+  `LunarYearOutOfRange`.
+
+### Performance
+
+- Inside `1850..=2150`, conversion is a table lookup again: about 7–8 ns per
+  call (Apple M6) instead of 1–5 µs in 1.1.0–1.3.0, in both builds.
+
 ## [1.3.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v1.2.1...v1.3.0) - 2026-07-03
 
 ### Added

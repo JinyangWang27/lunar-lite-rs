@@ -1,3 +1,5 @@
+#![cfg(feature = "astronomical")]
+
 //! Pre-Gregorian-reform (Julian calendar) behaviour for dates before
 //! 1582-10-15. 1500 is a Julian leap year, so 1500-02-29 is a real day.
 

@@ -1,3 +1,6 @@
+// Some imports are only used by tests that need the `astronomical` feature.
+#![cfg_attr(not(feature = "astronomical"), allow(unused_imports))]
+
 use lunar_lite::{
     LunarDate, LunarError, SolarDate, leap_month, lunar_month_days, lunar_to_solar, solar_to_lunar,
 };
@@ -108,6 +111,7 @@ fn conversions_match_tyme_2033_regressions() {
     }
 }
 
+#[cfg(feature = "astronomical")]
 #[test]
 fn solar_to_lunar_matches_tyme_1582_reform_policy() {
     assert_eq!(
@@ -148,6 +152,7 @@ fn solar_to_lunar_rejects_tyme_unsupported_solar_years() {
     );
 }
 
+#[cfg(feature = "astronomical")]
 #[test]
 fn lunar_helpers_support_tyme_lunar_year_boundaries() {
     assert_eq!(leap_month(-1).unwrap(), Some(11));
@@ -163,6 +168,7 @@ fn lunar_helpers_support_tyme_lunar_year_boundaries() {
     );
 }
 
+#[cfg(feature = "astronomical")]
 #[test]
 fn lunar_to_solar_matches_tyme_lunar_boundary_policy() {
     assert_eq!(

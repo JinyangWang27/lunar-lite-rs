@@ -1,3 +1,5 @@
+#![cfg(feature = "astronomical")]
+
 //! Broad `tyme4rs` compatibility confidence tests.
 //!
 //! These tests treat `tyme4rs = "=1.5.0"` as an oracle and check that
@@ -7,6 +9,15 @@
 //!
 //! `tyme4rs` is a test-only `dev-dependency`; `lunar-lite` itself never depends
 //! on it at runtime.
+//!
+//! The documented historical corrections (`data/lunar_table/corrections.txt`)
+//! are the only intended differences: comparisons that touch a corrected
+//! month, or the month before it, are skipped here and asserted precisely in
+//! `historical_corrections.rs`.
+
+mod common;
+
+use common::{date_differs_from_tyme, month_differs_from_tyme};
 
 use lunar_lite::{
     EarthlyBranch, HeavenlyStem, LunarDate, SolarDate, StemBranch, leap_month, lunar_month_days,
@@ -56,6 +67,9 @@ fn assert_solar_to_lunar_matches_tyme(year: i32, month: u8, day: u8) {
     let lite = solar_to_lunar(SolarDate { year, month, day }).unwrap_or_else(|error| {
         panic!("solar_to_lunar failed for {year}-{month}-{day}: {error:?}")
     });
+    if date_differs_from_tyme(lite) {
+        return;
+    }
 
     let tyme_day = SolarDay::from_ymd(year as isize, month as usize, day as usize).get_lunar_day();
     let tyme_month = tyme_day.get_lunar_month();
@@ -103,7 +117,7 @@ fn lunar_month_facts_match_tyme_for_all_years() {
 
         for month in 1..=12u8 {
             // tyme cannot compute day counts for lunar year -1 (see fn doc).
-            if year >= 0 {
+            if year >= 0 && !month_differs_from_tyme(year, month, false) {
                 let lite_days = lunar_month_days(year, month, false).unwrap();
                 let tyme_days = LunarMonth::from_ym(year as isize, month as isize).get_day_count();
                 assert_eq!(
@@ -113,7 +127,7 @@ fn lunar_month_facts_match_tyme_for_all_years() {
             }
 
             if lite_leap == Some(month) {
-                if year >= 0 {
+                if year >= 0 && !month_differs_from_tyme(year, month, true) {
                     let lite_leap_days = lunar_month_days(year, month, true).unwrap();
                     let tyme_leap_days =
                         LunarMonth::from_ym(year as isize, -(month as isize)).get_day_count();
@@ -144,11 +158,13 @@ fn lunar_to_solar_boundaries_match_tyme() {
         let leap = leap_month(year).unwrap();
 
         for month in 1..=12u8 {
-            let days = lunar_month_days(year, month, false).unwrap();
-            assert_lunar_to_solar_matches_tyme(year, month, 1, false);
-            assert_lunar_to_solar_matches_tyme(year, month, days, false);
+            if !month_differs_from_tyme(year, month, false) {
+                let days = lunar_month_days(year, month, false).unwrap();
+                assert_lunar_to_solar_matches_tyme(year, month, 1, false);
+                assert_lunar_to_solar_matches_tyme(year, month, days, false);
+            }
 
-            if leap == Some(month) {
+            if leap == Some(month) && !month_differs_from_tyme(year, month, true) {
                 let leap_days = lunar_month_days(year, month, true).unwrap();
                 assert_lunar_to_solar_matches_tyme(year, month, 1, true);
                 assert_lunar_to_solar_matches_tyme(year, month, leap_days, true);
