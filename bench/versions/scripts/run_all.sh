@@ -36,4 +36,4 @@ if [[ -z "${SKIP_CRITERION:-}" ]]; then
 fi
 ./scripts/run_coldstart.sh
 echo "load after run: $(sysctl -n vm.loadavg)" >> results/environment.txt
-python3 -I scripts/collect.py "$HERE"
+python3 -I scripts/collect.py "$HERE" ${SKIP_CRITERION:+--skip-criterion}

@@ -105,7 +105,9 @@ fn main() {
     print!("{csv}");
 
     // ---- lunar → solar over the full lunar grid of the common lunar years
-    let first_year = table[tyme][0].unwrap().year + 1; // first full lunar year in range
+    // First full lunar year in range: the range may start exactly on New Year's Day.
+    let start = table[tyme][0].unwrap();
+    let first_year = if (start.month, start.day, start.leap) == (1, 1, false) { start.year } else { start.year + 1 };
     let last_year = table[tyme].last().unwrap().unwrap().year - 1;
     let mut grid = Vec::new();
     for year in first_year..=last_year {
@@ -137,7 +139,8 @@ fn main() {
                     value += 1;
                     "value"
                 }
-                (Ok(x), Err(_)) if l.leap && results[tyme][unleap(k)].as_ref().ok() == Some(x) => {
+                // Normalisation: the backend maps a fake leap flag onto its own regular month.
+                (Ok(x), Err(_)) if l.leap && results[i][unleap(k)].as_ref().ok() == Some(x) => {
                     normalised += 1;
                     continue; // documented normalisation policy, not worth listing row by row
                 }

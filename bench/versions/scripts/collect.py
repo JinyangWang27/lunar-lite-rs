@@ -1,6 +1,6 @@
 """Collects raw measurements into summary CSVs under results/.
 
-Usage: python3 -I scripts/collect.py <bench/versions dir>
+Usage: python3 -I scripts/collect.py <bench/versions dir> [--skip-criterion]
 Reads target/criterion/**/new/{estimates,benchmark}.json and
 results/coldstart_raw.csv; writes results/criterion.csv and
 results/coldstart_summary.csv.
@@ -97,7 +97,11 @@ def coldstart(root: Path) -> None:
 
 if __name__ == "__main__":
     base = Path(sys.argv[1])
-    if any((base / "target" / "criterion").glob("*/*/new/benchmark.json")):
+    if "--skip-criterion" in sys.argv[2:]:
+        # Criterion did not run in this pipeline: never summarise older timings.
+        (base / "results" / "criterion.csv").unlink(missing_ok=True)
+        print("Criterion skipped; results/criterion.csv removed")
+    elif any((base / "target" / "criterion").glob("*/*/new/benchmark.json")):
         criterion(base)
     else:
         print("no Criterion results found; skipping results/criterion.csv")

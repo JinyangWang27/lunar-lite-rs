@@ -28,9 +28,25 @@ macho_sections() { # prints: total text const
     END {print total+0, t+0, c+0}'
 }
 
+echo "version,rlib_bytes" > "$HERE/results/rlib.csv"
 for profile in size-std size-min; do
   for v in "${VARIANTS[@]}"; do
-    cargo build -q -p consumer --profile "$profile" --no-default-features --features "$v"
+    # Record the lunar-lite rlib Cargo reports for *this* build (not stale cache files).
+    cargo build -q -p consumer --profile "$profile" --no-default-features --features "$v" --message-format=json \
+      | python3 -I -c '
+import json, os, re, sys
+for line in sys.stdin:
+    msg = json.loads(line)
+    if msg.get("reason") != "compiler-artifact" or not msg["package_id"].count("lunar-lite-v"):
+        continue
+    for f in msg["filenames"]:
+        if f.endswith(".rlib"):
+            m = re.search(r"liblunar_lite_v(\d+)_(\d+)_(\d+)(_table)?", f)
+            suffix = "-table" if m[4] else ""
+            print(f"{m[1]}.{m[2]}.{m[3]}{suffix},{os.path.getsize(f)}")
+' > "$HERE/results/.rlib_one.csv"
+    if [[ "$profile" == size-std ]]; then cat "$HERE/results/.rlib_one.csv" >> "$HERE/results/rlib.csv"; fi
+    rm -f "$HERE/results/.rlib_one.csv"
     bin="target/$profile/consumer"
     read -r total text const <<<"$(macho_sections "$bin")"
     rss=$( { /usr/bin/time -l "$bin" 2026 12 11 >/dev/null; } 2>&1 | awk '/maximum resident set size/ {print $1}')
@@ -44,9 +60,4 @@ for profile in size-std size-min; do
   done
 done
 
-echo "version,rlib_bytes" > "$HERE/results/rlib.csv"
-find target/size-std -name "liblunar_lite_v*.rlib" | while read -r f; do
-  v=$(basename "$f" | sed -E 's/liblunar_lite_v([0-9]+)_([0-9]+)_([0-9]+)(_table)?-.*/\1.\2.\3\4/; s/_table/-table/')
-  echo "$v,$(stat -f %z "$f")"
-done | sort -t, -k1,1V >> "$HERE/results/rlib.csv"
 column -s, -t "$OUT"; column -s, -t "$HERE/results/rlib.csv"
