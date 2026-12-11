@@ -288,7 +288,15 @@ mod tests {
             )
             .unwrap();
             while starts[i].0.0 == year {
-                write!(expected, " {}", starts[i + 1].1 - starts[i].1).unwrap();
+                let length = starts[i + 1].1 - starts[i].1;
+                // Validate before anything is written: a bad correction could
+                // otherwise regenerate a table that build.rs then refuses.
+                assert!(
+                    length == 29 || length == 30,
+                    "lunar month {:?} would be {length} days long; check corrections.txt",
+                    starts[i].0
+                );
+                write!(expected, " {length}").unwrap();
                 i += 1;
             }
             expected.push('\n');

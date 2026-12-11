@@ -175,6 +175,19 @@ fn emit_str(out: &mut String, name: &str, value: &str) {
 }
 
 fn main() {
+    println!("cargo:rerun-if-changed=data/lunar_table/lunar_years.txt");
+    println!("cargo:rerun-if-changed=build.rs");
+    write_out("lunar_table.rs", &lunar_table());
+
+    // The astronomical kernel's data is only compiled in with its feature, so a
+    // table-only build neither reads nor tracks those inputs.
+    if env::var_os("CARGO_FEATURE_ASTRONOMICAL").is_some() {
+        astronomical_data();
+    }
+}
+
+/// Generates `$OUT_DIR/astronomical_data.rs` from `data/astronomical/`.
+fn astronomical_data() {
     for file in [
         "delta_t.csv",
         "nutation_terms.csv",
@@ -188,10 +201,6 @@ fn main() {
     ] {
         println!("cargo:rerun-if-changed=data/astronomical/{file}");
     }
-    println!("cargo:rerun-if-changed=data/lunar_table/lunar_years.txt");
-    println!("cargo:rerun-if-changed=build.rs");
-
-    write_out("lunar_table.rs", &lunar_table());
 
     let nutation = parse_floats_csv("nutation_terms.csv");
     assert!(

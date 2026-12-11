@@ -32,7 +32,7 @@ fn main() {
         let mut run: Option<(usize, usize)> = None;
         let flush = |run: &mut Option<(usize, usize)>, csv: &mut String, n: &mut usize| {
             if let Some((a, b)) = run.take() {
-                let got = (e.s2l)(rows[a].0).map_or("Err".into(), |l| l.to_string());
+                let got = (e.s2l_detail)(rows[a].0).map_or_else(|_| "Err".into(), |l| l.to_string());
                 writeln!(csv, "{},{},{},{},{},{}", e.name, rows[a].0, rows[b].0, b - a + 1, got, rows[a].1).unwrap();
                 *n += 1;
             }
