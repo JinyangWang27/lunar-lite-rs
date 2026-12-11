@@ -110,6 +110,9 @@
 //!   stem-branch types.
 
 #![cfg_attr(docsrs, feature(doc_cfg))]
+// The crate docs link to items that only exist with the `astronomical`
+// feature (docs.rs builds with all features); don't fail table-only doc builds.
+#![cfg_attr(not(feature = "astronomical"), allow(rustdoc::broken_intra_doc_links))]
 
 #[cfg(feature = "astronomical")]
 mod astronomical;

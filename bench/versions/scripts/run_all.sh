@@ -5,7 +5,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$HERE"
-[[ -d vendor/1.3.0 ]] || ./scripts/fetch.sh
+[[ -f vendor/.complete ]] || ./scripts/fetch.sh
 ./scripts/vendor_local.sh
 mkdir -p results
 {

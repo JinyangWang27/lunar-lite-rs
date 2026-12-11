@@ -15,6 +15,8 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="$(git -C "$HERE" rev-parse --show-toplevel)"
 VERSIONS=(0.1.0 0.2.0 0.3.0 0.3.1 0.3.2 0.3.3 1.0.0 1.1.0 1.2.0 1.2.1 1.3.0)
 mkdir -p "$HERE/vendor" "$HERE/crates" "$HERE/results"
+# Written only after every release is vendored; run_all.sh refetches without it.
+rm -f "$HERE/vendor/.complete"
 : > "$HERE/results/provenance.csv"
 echo "version,source,crate_bytes,src_matches_crates_io" > "$HERE/results/provenance.csv"
 
@@ -51,3 +53,4 @@ PY
   echo "$v,$source,$(stat -f %z "$crate"),$match" >> "$HERE/results/provenance.csv"
   echo "fetched $v ($source, src matches crates.io: $match)"
 done
+touch "$HERE/vendor/.complete"
