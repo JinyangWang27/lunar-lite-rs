@@ -311,7 +311,11 @@ mod tests {
             return;
         }
         assert!(
-            std::fs::read_to_string(path).unwrap() == expected,
+            // Compare line by line so a CRLF checkout (core.autocrlf) is not "stale".
+            std::fs::read_to_string(path)
+                .unwrap()
+                .lines()
+                .eq(expected.lines()),
             "data/lunar_table/lunar_years.txt is stale; regenerate it with \
              LUNAR_LITE_REGENERATE_TABLE=1 cargo test --lib table::tests"
         );

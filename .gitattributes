@@ -1,0 +1,2 @@
+# Generated and parsed data: keep LF on every platform.
+data/** text eol=lf
