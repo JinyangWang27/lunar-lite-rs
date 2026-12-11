@@ -63,14 +63,15 @@ fn every_day_in_the_table_range_is_consistent() {
                     "{p:?}"
                 );
                 assert!(p.day == 29 || p.day == 30);
-                let expected =
-                    if p.month == 12 && !p.is_leap_month || p.is_leap_month && p.month == 12 {
-                        (p.year + 1, 1, false)
-                    } else if !p.is_leap_month && leap_month(p.year).unwrap() == Some(p.month) {
-                        (p.year, p.month, true)
-                    } else {
-                        (p.year, p.month + 1, false)
-                    };
+                // A regular month is followed by its leap instance, if the year
+                // has one; otherwise month 12 rolls over to the next New Year.
+                let expected = if !p.is_leap_month && leap_month(p.year).unwrap() == Some(p.month) {
+                    (p.year, p.month, true)
+                } else if p.month == 12 {
+                    (p.year + 1, 1, false)
+                } else {
+                    (p.year, p.month + 1, false)
+                };
                 assert_eq!(
                     (lunar.year, lunar.month, lunar.is_leap_month),
                     expected,

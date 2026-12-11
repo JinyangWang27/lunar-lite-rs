@@ -321,29 +321,40 @@ pub fn random_lunar() -> Vec<Lunar> {
 pub fn boundary_solar() -> Vec<Solar> {
     let days = common_solar_days();
     let lunar: Vec<Lunar> = days.iter().map(|&d| Tyme::s2l(d).unwrap()).collect();
-    let mut out = Vec::new();
-    for i in 0..days.len() {
-        let l = lunar[i];
-        let prev = i.checked_sub(1).map(|j| lunar[j]);
-        let next = lunar.get(i + 1).copied();
-        let starts = l.day == 1;
-        let ends = next.is_some_and(|n| n.day == 1);
-        let near_leap = l.leap
-            || prev.is_some_and(|p| p.leap)
-            || next.is_some_and(|n| n.leap)
-            || (starts && prev.is_some_and(|p| p.leap))
-            || (ends && next.is_some_and(|n| n.leap));
-        let new_year = (l.month == 1 && l.day == 1 && !l.leap) || next.is_some_and(|n| n.month == 1 && n.day == 1 && !n.leap);
-        let s = days[i];
-        let solar_edge = (s.month == 12 && s.day == 31)
-            || (s.month == 1 && s.day == 1)
-            || (s.month == 2 && s.day >= 28)
-            || (s.month == 3 && s.day == 1);
-        if ((starts || ends) && near_leap) || new_year || solar_edge {
-            out.push(s);
+    // Month spans as (first index, last index, is leap), in order.
+    let mut months: Vec<(usize, usize, bool)> = Vec::new();
+    for (i, l) in lunar.iter().enumerate() {
+        match months.last_mut() {
+            Some(m) if l.day != 1 => m.1 = i,
+            _ => months.push((i, i, l.leap)),
         }
     }
-    out
+    let mut picked = vec![false; days.len()];
+    for k in 0..months.len() {
+        let near_leap = months[k].2
+            || k.checked_sub(1).is_some_and(|p| months[p].2)
+            || months.get(k + 1).is_some_and(|n| n.2);
+        let (first, last) = (months[k].0, months[k].1);
+        // A partial month at either end of the range has no real first/last day.
+        let complete = lunar[first].day == 1 && last + 1 < days.len();
+        if near_leap && complete {
+            picked[first] = true;
+            picked[last] = true;
+        }
+        let l = lunar[first];
+        if l.month == 1 && l.day == 1 && !l.leap {
+            picked[first] = true;
+            if first > 0 {
+                picked[first - 1] = true;
+            }
+        }
+    }
+    for (i, s) in days.iter().enumerate() {
+        if (s.month == 12 && s.day == 31) || (s.month == 1 && s.day == 1) || (s.month == 2 && s.day >= 28) || (s.month == 3 && s.day == 1) {
+            picked[i] = true;
+        }
+    }
+    days.iter().zip(picked).filter_map(|(&d, p)| p.then_some(d)).collect()
 }
 
 /// The lunar side of [`boundary_solar`], filtered to dates every backend accepts.

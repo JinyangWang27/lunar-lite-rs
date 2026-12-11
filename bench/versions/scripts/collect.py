@@ -97,5 +97,8 @@ def coldstart(root: Path) -> None:
 
 if __name__ == "__main__":
     base = Path(sys.argv[1])
-    criterion(base)
+    if any((base / "target" / "criterion").glob("*/*/new/benchmark.json")):
+        criterion(base)
+    else:
+        print("no Criterion results found; skipping results/criterion.csv")
     coldstart(base)

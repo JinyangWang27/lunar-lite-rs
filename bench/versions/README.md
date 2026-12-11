@@ -14,7 +14,7 @@ it is not part of the published crate, and it never touches `src/`.
 | `harness/src/lib.rs` | One `Backend` trait for every version, plus deterministic workloads (repeated, random, boundary). |
 | `harness/benches/convert.rs` | Criterion: steady-state latency and throughput for each direction × workload × backend. |
 | `harness/src/bin/coldstart.rs` | Timing of the first call in a fresh process, the second call, and steady state. |
-| `harness/src/bin/alloc.rs` | Heap allocations through a counting global allocator, plus peak RSS. |
+| `harness/src/bin/alloc.rs` | Heap allocations through a counting global allocator. Peak RSS comes from the consumer runs in `measure_size.sh`. |
 | `harness/src/bin/discrepancy.rs` | Compares outputs across the whole common range and the full lunar grid, plus policy-edge probes. |
 | `consumer/`, `consumer-wasm/` | Minimal consumer that does what MSIME does: one `solar_to_lunar` on a runtime date. One feature per version. `none` is the baseline. |
 | `scripts/measure_size.sh` | Native and wasm footprint in two profiles, plus `.rlib` sizes. |
@@ -45,7 +45,7 @@ ROUNDS=100 ./scripts/run_coldstart.sh
 - Workloads only use inputs that **every** backend accepts, so no backend is timed on an error path:
   - **repeated**: one input, called over and over: today's date, which is what MSIME converts.
   - **random**: 4096 dates drawn uniformly from the common range (1850-02-12..=2150-12-31) with a fixed seed.
-  - **boundary**: about 2.3k dates on the first and last days of leap months and their neighbouring months, lunar New Year's Eve and Day, and solar Dec 31, Jan 1, Feb 28/29 and Mar 1.
+  - **boundary**: about 2.5k dates on the first and last days of leap months and their neighbouring months, lunar New Year's Eve and Day, and solar Dec 31, Jan 1, Feb 28/29 and Mar 1.
 - Footprint profiles:
   - `size-std` is cargo's default release, stripped.
   - `size-min` is the same as MSIME's `wasm-release` profile: `opt-level="z"`, fat LTO, 1 codegen unit, `panic=abort`, stripped.
