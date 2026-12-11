@@ -184,7 +184,8 @@ fn main() {
     let solar_probes = [
         ("before table range", s(1800, 1, 1)),
         ("first common day - 1", s(1850, 2, 11)),
-        ("after table range", s(2151, 1, 1)),
+        ("after 0.x table range", s(2151, 1, 1)),
+        ("after 1.4 table range", s(2151, 2, 16)),
         ("MSIME far-future test", s(2200, 6, 15)),
         ("year 1", s(1, 1, 1)),
         ("year 9999", s(9999, 12, 31)),
