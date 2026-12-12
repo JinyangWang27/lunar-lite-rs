@@ -7,7 +7,7 @@
 //! runtime.
 //!
 //! Portions of the source data are adapted from MIT-licensed `6tail/tyme4rs`;
-//! see `THIRD_PARTY_LICENSES.md`. Float values are parsed and re-emitted with
+//! see `LICENSE-THIRD-PARTY.md`. Float values are parsed and re-emitted with
 //! `{:?}` (shortest round-tripping form), so no numerical value changes.
 
 use std::env;

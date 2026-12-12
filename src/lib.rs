@@ -28,7 +28,7 @@
 //!   for new-moon and solar-term calculation, with tyme4rs-compatible calendar
 //!   behaviour. It answers dates outside the table and powers the solar-term,
 //!   four-pillar and LiChun APIs. Portions of its kernel are adapted from
-//!   MIT-licensed `6tail/tyme4rs`; see `THIRD_PARTY_LICENSES.md`.
+//!   MIT-licensed `6tail/tyme4rs`; see `LICENSE-THIRD-PARTY.md`.
 //!
 //! The table is generated from the astronomical backend, with one documented
 //! exception: eleven lunar months between 1906 and 1957 start on the date

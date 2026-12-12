@@ -1,7 +1,7 @@
 //! Lunar-year leap-month lookup.
 //!
 //! The compressed per-year leap-month encoding is adapted from MIT-licensed
-//! `6tail/tyme4rs`; see `THIRD_PARTY_LICENSES.md`.
+//! `6tail/tyme4rs`; see `LICENSE-THIRD-PARTY.md`.
 
 use crate::LunarError;
 use crate::astronomical::data::LEAP_MONTH_CODES;

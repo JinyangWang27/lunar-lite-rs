@@ -3,7 +3,7 @@
 //! These `static` constants are emitted by `build.rs` from the reviewable source
 //! data under `data/astronomical/`. They are compiled into the crate, so there
 //! is no runtime file I/O or parsing. Portions of the source data are adapted
-//! from MIT-licensed `6tail/tyme4rs`; see `THIRD_PARTY_LICENSES.md`.
+//! from MIT-licensed `6tail/tyme4rs`; see `LICENSE-THIRD-PARTY.md`.
 
 // Generated coefficients include values close to mathematical constants.
 #![allow(clippy::approx_constant)]
