@@ -114,6 +114,15 @@
 // feature (docs.rs builds with all features); don't fail table-only doc builds.
 #![cfg_attr(not(feature = "astronomical"), allow(rustdoc::broken_intra_doc_links))]
 
+// Compile and run the README examples as doctests. They use the four-pillar
+// API, so they need the default features.
+#[cfg(all(doctest, feature = "astronomical"))]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
+#[cfg(all(doctest, feature = "astronomical"))]
+#[doc = include_str!("../README.zh-CN.md")]
+struct ReadmeZhDoctests;
+
 #[cfg(feature = "astronomical")]
 mod astronomical;
 mod calendar;
