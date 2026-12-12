@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.0.0...v2.0.1) - 2026-12-12
+
+### Fixed
+
+- rename the third-party licence notice so licence collectors find it
+
 ## [2.0.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v1.3.0...v2.0.0) - 2026-12-12
 
 This release changes what `default-features = false` means, so it is a major
