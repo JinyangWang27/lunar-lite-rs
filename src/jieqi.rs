@@ -226,8 +226,14 @@ mod locate {
     /// assert_eq!(solar_term_on(date).unwrap(), None);
     /// ```
     pub fn solar_term_on(date: SolarDate) -> Result<Option<SolarTerm>, LunarError> {
-        let (term, time) = current_solar_term(date)?;
-        Ok((time.date == date).then_some(term))
+        validate_solar_date(date)?;
+        match current_solar_term(date) {
+            Ok((term, time)) => Ok((time.date == date).then_some(term)),
+            // Early January of year 1 precedes the first supported term, so
+            // no term starts on it.
+            Err(LunarError::SolarYearOutOfRange { year }) if year < MIN_YEAR => Ok(None),
+            Err(error) => Err(error),
+        }
     }
 
     /// Returns the solar term in effect on `date`: the latest term that

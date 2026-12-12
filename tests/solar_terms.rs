@@ -226,4 +226,17 @@ fn invalid_input_errors() {
         LunarError::SolarYearOutOfRange { year: 0 }
     );
     assert!(current_solar_term(date(9999, 12, 31)).is_ok());
+    assert_eq!(
+        solar_term_on(date(0, 12, 31)).unwrap_err(),
+        LunarError::SolarYearOutOfRange { year: 0 }
+    );
+}
+
+#[test]
+fn solar_term_on_works_before_the_first_supported_term() {
+    // The term in effect on 1 January of year 1 is in year 0, but whether a
+    // term starts on the day is still answerable.
+    assert_eq!(solar_term_on(date(1, 1, 1)).unwrap(), None);
+    let xiao_han = solar_term_datetime(1, SolarTerm::XiaoHan).unwrap().date;
+    assert_eq!(solar_term_on(xiao_han).unwrap(), Some(SolarTerm::XiaoHan));
 }
