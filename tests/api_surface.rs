@@ -1,3 +1,5 @@
+#![cfg(feature = "astronomical")]
+
 //! Use-level test that the Rust-native four-pillar API surface is public.
 //!
 //! Importing and calling these names is the assertion: if any were removed or

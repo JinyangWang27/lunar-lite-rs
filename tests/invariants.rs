@@ -1,3 +1,5 @@
+#![cfg(feature = "astronomical")]
+
 //! Self-standing invariant tests.
 //!
 //! Unlike the `tyme_compatibility` / `tyme_oracle_compatibility` suites, these

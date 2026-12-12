@@ -1,0 +1,28 @@
+# Historical lunar-month start corrections applied on top of the astronomical
+# backend when the lunar-year table is generated.
+#
+# Each row moves the first day of one lunar month by one day, to the date
+# published by the Hong Kong Observatory's Gregorian-Lunar Calendar
+# Conversion Tables (https://www.hko.gov.hk/en/gts/time/conversion.htm,
+# yearly files T<year>e.txt). For every row the HKO date also matches
+# lunar-lite 0.1.0-1.0.0 (generated from lunar-typescript) and the classic
+# 1900-2100 calendar table (Python `lunardate`), while tyme4rs 1.5.0 and
+# lunar-lite 1.1.0-1.3.0 start the month one day off.
+#
+# Only months with independent published evidence are listed. Known
+# disagreements without such evidence (eight months in 1856-1896, before the
+# HKO tables start, and 2057's eighth month, where the new moon falls within
+# moments of midnight) are deliberately left at the astronomical result.
+#
+# lunar_year month leap(0/1) first_day   # astronomical backend said
+1906 4  0 1906-04-24  # 1906-04-23
+1909 8  0 1909-09-14  # 1909-09-15
+1910 12 0 1911-01-01  # 1910-12-31
+1916 3  0 1916-04-03  # 1916-04-02
+1920 10 0 1920-11-10  # 1920-11-11
+1927 10 0 1927-10-25  # 1927-10-26
+1928 9  0 1928-10-13  # 1928-10-14
+1942 8  0 1942-09-10  # 1942-09-11
+1943 11 0 1943-11-27  # 1943-11-28
+1954 1  0 1954-02-03  # 1954-02-04
+1957 2  0 1957-03-02  # 1957-03-01

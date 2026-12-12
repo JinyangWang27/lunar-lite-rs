@@ -1,0 +1,8 @@
+vendor/
+crates/
+target/
+hko/
+REPORT.md
+results/
+# Pin the harness dependencies (criterion etc.) so measurements are reproducible.
+!Cargo.lock

@@ -1,0 +1,34 @@
+# Cross-version benchmark workspace for lunar-lite. Not part of the published
+# crate (the root manifest's `include` list keeps it out of the package).
+#
+# vendor/ is populated by scripts/fetch.sh; every vendored release is a path
+# dependency and so an implicit workspace member, which makes the profiles
+# below apply identically to every version.
+[workspace]
+resolver = "3"
+members = ["harness", "consumer", "consumer-wasm"]
+
+# Benchmarks and measurement tools: one profile for every version.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = false
+incremental = false
+
+# Footprint, "typical" consumer: cargo's default release settings, stripped.
+[profile.size-std]
+inherits = "release"
+lto = false
+codegen-units = 16
+strip = true
+
+# Footprint, size-optimised consumer: mirrors MSIME's `wasm-release` profile
+# (opt-level "z", fat LTO, one codegen unit, panic=abort, stripped).
+[profile.size-min]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

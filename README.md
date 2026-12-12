@@ -13,7 +13,9 @@ A compact Rust library for Chinese lunisolar (农历) date conversion and stem-b
 
 `lunar-lite` converts between Gregorian solar dates and Chinese lunisolar dates, including leap-month handling, traditional twelve-branch time index (时辰, shíchen) calculation, sexagenary (干支, ganzhi) stem-branch cycle positions, and four-pillar (四柱 / 八字 BaZi) year/month/day/hour stem-branch calculation.
 
-**Supported conversion range:** solar years `1..=9999`. Lunar-month facts
+**Supported conversion range:** solar years `1..=9999` with the default
+features; lunar years `1850..=2150` in a table-only build (see
+[Features](#features)). Lunar-month facts
 (`leap_month`, `lunar_month_days`) accept lunar years `-1..=9999`; full
 lunar-to-solar conversion additionally requires the resulting solar date to fall
 in `1..=9999`, so the earliest lunar years (around `-1`) report
@@ -26,9 +28,14 @@ See [Non-goals](#non-goals).
 
 ## Design
 
-`lunar-lite` aims to be small, deterministic, and idiomatic Rust. It uses a small internal astronomical backend for new-moon and solar-term calculation, with tyme4rs-compatible calendar behaviour. Portions of the astronomical calculation kernel are adapted from MIT-licensed `6tail/tyme4rs`; see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+`lunar-lite` aims to be small, deterministic, and idiomatic Rust. It has two calendar backends:
 
-- **Lunar/solar conversion computes astronomical new moons internally.** It does not store a day-by-day solar/lunar mapping table and does not expose tyme4rs types.
+- **A compact lunar-year table for lunar years `1850..=2150`.** About 1 KiB of data (one packed `u32` per year: month lengths, leap month, New Year's Day), generated from the astronomical backend and verified against it in CI. It is always compiled in, answers every date it covers with integer-only lookups, and never allocates.
+- **A small astronomical backend** (`astronomical` feature, on by default) for new-moon and solar-term calculation, with tyme4rs-compatible calendar behaviour. It answers dates outside the table and powers solar terms, the four pillars and `li_chun_datetime`. Portions of the kernel are adapted from MIT-licensed `6tail/tyme4rs`; see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+
+Results inside `1850..=2150` are identical whichever backend is compiled in.
+
+- **Historical corrections.** Eleven lunar months between 1906 and 1957 start on the date published by the [Hong Kong Observatory](https://www.hko.gov.hk/en/gts/time/conversion.htm), where the tyme4rs-compatible model starts them one day off (for example, it puts the 1954 Spring Festival on 4 February instead of 3 February). The list and its sources are in [`data/lunar_table/corrections.txt`](data/lunar_table/corrections.txt). Over 1901–2100 lunar-lite now matches the Observatory's tables on every day except one 2057 month, where the new moon falls within moments of midnight and published calendars themselves differ.
 - **Stem-branch exact month mode computes Jie boundaries astronomically.** In `Exact` mode, the month branch is determined by the most recent Jie boundary, while the month Heavenly Stem is derived from the relevant sui/year stem using 五虎遁.
 - **Runtime stays pure Rust and lightweight.** Runtime users do not need Node.js, `lunar-typescript`, or `tyme4rs`.
 
@@ -37,6 +44,25 @@ See [Non-goals](#non-goals).
 ```sh
 cargo add lunar-lite
 ```
+
+### Features
+
+| Feature | Default | What it adds |
+|---|---|---|
+| `astronomical` | yes | Conversion for solar years `1..=9999` (outside the table), the four-pillar API and `li_chun_datetime`. |
+| `serde` | no | `Serialize`/`Deserialize` for the public date and stem-branch types. |
+
+For the smallest and fastest build, when you only need conversion and
+lunar-month facts for lunar years `1850..=2150` (for example, an input method
+showing today's lunar date), turn the astronomical backend off:
+
+```toml
+[dependencies]
+lunar-lite = { version = "2", default-features = false }
+```
+
+Dates outside the table then return `SolarYearOutOfRange` /
+`LunarYearOutOfRange`.
 
 ## Usage
 
@@ -277,7 +303,7 @@ npm run generate-four-pillars-fixtures
 
 ## Compatibility with tyme4rs
 
-Conversion results are intended to match tyme4rs calendar policy over the supported range. Portions of the internal astronomical kernel are adapted from MIT-licensed `6tail/tyme4rs`; see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). This is an independent adaptation and does not imply any endorsement by, or affiliation with, `6tail` or the `tyme4rs` project.
+Conversion results are intended to match tyme4rs calendar policy over the supported range, with one deliberate exception: the eleven historical corrections listed in [`data/lunar_table/corrections.txt`](data/lunar_table/corrections.txt), where lunar-lite follows the Hong Kong Observatory's published calendar instead. The oracle test suite asserts that these are the only differences. Portions of the internal astronomical kernel are adapted from MIT-licensed `6tail/tyme4rs`; see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). This is an independent adaptation and does not imply any endorsement by, or affiliation with, `6tail` or the `tyme4rs` project.
 
 ### Exact LiChun datetime
 

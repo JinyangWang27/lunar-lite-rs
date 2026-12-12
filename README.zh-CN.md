@@ -13,7 +13,7 @@
 
 `lunar-lite` 支持公历（阳历）与中国农历（阴阳历）之间的相互转换，包括闰月处理、十二时辰索引计算、干支（六十甲子）周期定位，以及四柱（八字）年柱/月柱/日柱/时柱计算。
 
-**支持转换范围：** 公历年份 `1..=9999`。农历月历信息（`leap_month`、
+**支持转换范围：** 默认特性下为公历年份 `1..=9999`；仅查表构建（见[特性](#特性)）为农历年份 `1850..=2150`。农历月历信息（`leap_month`、
 `lunar_month_days`）接受农历年份 `-1..=9999`；完整的农历转公历还要求结果公历日期落在
 `1..=9999` 之内，因此最早的农历年份（约 `-1`）会返回 `SolarYearOutOfRange`。
 `1582-10-15` 之前的日期按儒略历语义处理，公历改革缺失日期
@@ -25,9 +25,14 @@
 
 ## 设计理念
 
-`lunar-lite` 力求小巧、确定性强、符合 Rust 惯用风格。它使用一个小型内部天文后端进行朔日与节气计算，日历行为与 tyme4rs 兼容。天文计算内核的部分内容改编自 MIT 许可的 `6tail/tyme4rs`，详见 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)。
+`lunar-lite` 力求小巧、确定性强、符合 Rust 惯用风格。它有两个日历后端：
 
-- **农历/公历转换在内部计算天文朔日。** 它不存储逐日公农历映射表，也不暴露 tyme4rs 类型。
+- **农历年份 `1850..=2150` 的紧凑年表。** 约 1 KiB 数据（每年一个打包的 `u32`：各月大小、闰月、正月初一），由天文后端生成并在 CI 中与之核对。年表始终编译在内，覆盖范围内的日期都由它以纯整数查表回答，不分配内存。
+- **小型天文后端**（`astronomical` 特性，默认开启），用于朔日与节气计算，日历行为与 tyme4rs 兼容。它负责年表范围之外的日期，并支撑节气、四柱与 `li_chun_datetime`。天文内核的部分内容改编自 MIT 许可的 `6tail/tyme4rs`，详见 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)。
+
+无论编译了哪个后端，`1850..=2150` 范围内的结果都完全相同。
+
+- **历史校正。** 1906 至 1957 年间有十一个农历月的初一采用[香港天文台](https://www.hko.gov.hk/tc/gts/time/conversion.htm)公布的日期；tyme4rs 兼容模型把它们算早或算晚了一天（例如把 1954 年春节算成 2 月 4 日，实为 2 月 3 日）。清单及出处见 [`data/lunar_table/corrections.txt`](data/lunar_table/corrections.txt)。在 1901–2100 年间，lunar-lite 现在与天文台年表逐日一致，唯一例外是 2057 年的一个月：该月朔时刻紧贴午夜，各家公布的历书本身就不一致。
 - **干支 Exact 月柱在内部计算节气边界。** 在 `Exact` 模式下，月支由最近的节气边界确定，月天干则通过五虎遁从相应岁/年干推算。
 - **运行时保持纯 Rust 且轻量。** 运行时用户无需 Node.js、`lunar-typescript` 或 `tyme4rs`。
 
@@ -36,6 +41,22 @@
 ```sh
 cargo add lunar-lite
 ```
+
+### 特性
+
+| 特性 | 默认 | 作用 |
+|---|---|---|
+| `astronomical` | 是 | 年表范围之外的公历年份 `1..=9999` 转换、四柱 API 与 `li_chun_datetime`。 |
+| `serde` | 否 | 为公开的日期与干支类型派生 `Serialize`/`Deserialize`。 |
+
+如果只需要农历年份 `1850..=2150` 内的转换与月历信息（例如输入法显示当天农历），可关闭天文后端，得到最小、最快的构建：
+
+```toml
+[dependencies]
+lunar-lite = { version = "2", default-features = false }
+```
+
+此时年表范围之外的日期返回 `SolarYearOutOfRange` / `LunarYearOutOfRange`。
 
 ## 用法
 
@@ -218,7 +239,7 @@ npm run generate-four-pillars-fixtures
 
 ## 与 tyme4rs 的兼容性
 
-转换结果目标是在支持范围内匹配 tyme4rs 的日历政策。内部天文内核的部分内容改编自 MIT 许可的 `6tail/tyme4rs`，详见 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)。这是独立的改编实现，并不暗示获得 `6tail` 或 `tyme4rs` 项目的任何认可或关联。
+转换结果目标是在支持范围内匹配 tyme4rs 的日历政策，唯一的有意例外是 [`data/lunar_table/corrections.txt`](data/lunar_table/corrections.txt) 中列出的十一处历史校正：这些月份采用香港天文台公布的历书。oracle 测试会断言这些是仅有的差异。内部天文内核的部分内容改编自 MIT 许可的 `6tail/tyme4rs`，详见 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)。这是独立的改编实现，并不暗示获得 `6tail` 或 `tyme4rs` 项目的任何认可或关联。
 
 ### 精确立春时刻
 
