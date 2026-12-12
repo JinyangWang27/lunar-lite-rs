@@ -43,4 +43,4 @@ Portions of this data are adapted from the MIT-licensed project
 [`6tail/tyme4rs`](https://github.com/6tail/tyme4rs). This is an independent
 adaptation; it does not imply any endorsement by, or affiliation with, `6tail`
 or the `tyme4rs` project. The upstream MIT notice is reproduced in
-[`../../THIRD_PARTY_LICENSES.md`](../../THIRD_PARTY_LICENSES.md).
+[`../../LICENSE-THIRD-PARTY.md`](../../LICENSE-THIRD-PARTY.md).

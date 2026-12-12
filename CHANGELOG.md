@@ -9,20 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v1.3.0...v2.0.0) - 2026-12-12
 
-### Added
-
-- [**breaking**] make the feature split a 2.0.0 release
-- compact lunar-year table backend and optional astronomical feature
-
-### Fixed
-
-- address review round 6 (CRLF checkouts)
-- address review round 5
-- address review round 4
-- *(bench)* address review round 3
-- *(bench)* address review round 2
-- address review round 1 (test logic, bench harness)
-
 This release changes what `default-features = false` means, so it is a major
 version. If you use the default features, your code compiles unchanged; only
 the conversion results under "Fixed" differ. If you set
@@ -55,10 +41,10 @@ the conversion results under "Fixed" differ. If you set
 
 - **Breaking:** the four-pillar API (`four_pillars_from_solar_date*`,
   `FourPillars`, `StemBranchOptions`, `YearDivide`, `MonthDivide`),
-  `li_chun_datetime` and `SolarTermDateTime` are now behind the default `astronomical` feature.
-  Before 2.0 there were no default features, so `default-features = false`
-  had no effect; it now removes these items and the out-of-table range. To
-  keep them, add `features = ["astronomical"]`.
+  `li_chun_datetime` and `SolarTermDateTime` are now behind the default
+  `astronomical` feature. Before 2.0 there were no default features, so
+  `default-features = false` had no effect; it now removes these items and
+  the out-of-table range. To keep them, add `features = ["astronomical"]`.
 - **Breaking:** without the `astronomical` feature, dates outside lunar years
   `1850..=2150` (solar `1850-02-12..=2151-02-15`) return
   `SolarYearOutOfRange` or `LunarYearOutOfRange`.

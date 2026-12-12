@@ -3,7 +3,7 @@
 //! This module holds the numerical routines `lunar-lite` needs to locate new
 //! moons (朔) and solar terms (节气) relative to the J2000 epoch. Portions of the
 //! kernel are adapted from MIT-licensed `6tail/tyme4rs`; see
-//! `THIRD_PARTY_LICENSES.md`.
+//! `LICENSE-THIRD-PARTY.md`.
 
 #![allow(clippy::approx_constant, clippy::needless_late_init)]
 

@@ -31,7 +31,7 @@ See [Non-goals](#non-goals).
 `lunar-lite` aims to be small, deterministic, and idiomatic Rust. It has two calendar backends:
 
 - **A compact lunar-year table for lunar years `1850..=2150`.** About 1 KiB of data (one packed `u32` per year: month lengths, leap month, New Year's Day), generated from the astronomical backend and verified against it in CI. It is always compiled in, answers every date it covers with integer-only lookups, and never allocates.
-- **A small astronomical backend** (`astronomical` feature, on by default) for new-moon and solar-term calculation, with tyme4rs-compatible calendar behaviour. It answers dates outside the table and powers solar terms, the four pillars and `li_chun_datetime`. Portions of the kernel are adapted from MIT-licensed `6tail/tyme4rs`; see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+- **A small astronomical backend** (`astronomical` feature, on by default) for new-moon and solar-term calculation, with tyme4rs-compatible calendar behaviour. It answers dates outside the table and powers solar terms, the four pillars and `li_chun_datetime`. Portions of the kernel are adapted from MIT-licensed `6tail/tyme4rs`; see [`LICENSE-THIRD-PARTY.md`](LICENSE-THIRD-PARTY.md).
 
 Results inside `1850..=2150` are identical whichever backend is compiled in.
 
@@ -303,7 +303,7 @@ npm run generate-four-pillars-fixtures
 
 ## Compatibility with tyme4rs
 
-Conversion results are intended to match tyme4rs calendar policy over the supported range, with one deliberate exception: the eleven historical corrections listed in [`data/lunar_table/corrections.txt`](data/lunar_table/corrections.txt), where lunar-lite follows the Hong Kong Observatory's published calendar instead. The oracle test suite asserts that these are the only differences. Portions of the internal astronomical kernel are adapted from MIT-licensed `6tail/tyme4rs`; see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). This is an independent adaptation and does not imply any endorsement by, or affiliation with, `6tail` or the `tyme4rs` project.
+Conversion results are intended to match tyme4rs calendar policy over the supported range, with one deliberate exception: the eleven historical corrections listed in [`data/lunar_table/corrections.txt`](data/lunar_table/corrections.txt), where lunar-lite follows the Hong Kong Observatory's published calendar instead. The oracle test suite asserts that these are the only differences. Portions of the internal astronomical kernel are adapted from MIT-licensed `6tail/tyme4rs`; see [`LICENSE-THIRD-PARTY.md`](LICENSE-THIRD-PARTY.md). This is an independent adaptation and does not imply any endorsement by, or affiliation with, `6tail` or the `tyme4rs` project.
 
 ### Exact LiChun datetime
 
