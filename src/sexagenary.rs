@@ -62,7 +62,8 @@ impl StemBranch {
     ///
     /// Uses the conventional anchor `1984 = JiaZi`.
     pub fn from_lunar_year(year: i32) -> Self {
-        let index = (year - 1984).rem_euclid(60) as usize;
+        // Widen first so that years near `i32::MIN` cannot overflow.
+        let index = (i64::from(year) - 1984).rem_euclid(60) as usize;
         Self::from_cycle_index(index)
     }
 

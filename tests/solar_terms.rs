@@ -225,7 +225,13 @@ fn invalid_input_errors() {
         current_solar_term(date(1, 1, 1)).unwrap_err(),
         LunarError::SolarYearOutOfRange { year: 0 }
     );
-    assert!(current_solar_term(date(9999, 12, 31)).is_ok());
+    // 小寒 of year 10000 falls on the last supported day.
+    let last_day = date(9999, 12, 31);
+    let (term, starts) = current_solar_term(last_day).unwrap();
+    assert_eq!((term, starts.date), (SolarTerm::XiaoHan, last_day));
+    assert_eq!(solar_term_on(last_day).unwrap(), Some(SolarTerm::XiaoHan));
+    let (term, _) = current_solar_term(date(9999, 12, 30)).unwrap();
+    assert_eq!(term, SolarTerm::DongZhi);
     assert_eq!(
         solar_term_on(date(0, 12, 31)).unwrap_err(),
         LunarError::SolarYearOutOfRange { year: 0 }

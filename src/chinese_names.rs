@@ -195,4 +195,19 @@ mod tests {
         assert_eq!(date(0, 0, false).chinese_day_name(), "?");
         assert_eq!(date(1, 31, false).chinese_day_name(), "?");
     }
+
+    #[test]
+    fn extreme_years_do_not_overflow() {
+        for year in [i32::MIN, i32::MAX] {
+            let date = LunarDate {
+                year,
+                month: 1,
+                day: 1,
+                is_leap_month: false,
+            };
+            let expected =
+                StemBranch::from_cycle_index((i64::from(year) - 1984).rem_euclid(60) as usize);
+            assert_eq!(date.to_chinese_string(), format!("{expected}年正月初一"));
+        }
+    }
 }

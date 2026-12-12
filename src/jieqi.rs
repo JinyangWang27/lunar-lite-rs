@@ -193,15 +193,22 @@ mod locate {
         if !(MIN_YEAR..=MAX_YEAR).contains(&year) {
             return Err(LunarError::SolarYearOutOfRange { year });
         }
+        Ok(term_time(year, term))
+    }
+
+    /// `term` of `year` without the range check. The backend extrapolates
+    /// smoothly, so this also serves year 10000, whose 小寒 falls on the last
+    /// supported day, 31 December 9999.
+    fn term_time(year: i32, term: SolarTerm) -> SolarTermDateTime {
         // The backend counts from the previous year's 冬至 (index 0), so 小寒
         // is index 1 and this year's 冬至 is index 24.
         let time = solar_term::term_datetime(year, term.index() as i32 + 1);
-        Ok(SolarTermDateTime {
+        SolarTermDateTime {
             date: time.date,
             hour: time.hour,
             minute: time.minute,
             second: time.second,
-        })
+        }
     }
 
     /// Returns the solar term that starts on `date`, if one does.
@@ -268,12 +275,15 @@ mod locate {
         let mut term = SolarTerm::from_index(next_month_index);
         let mut year = date.year + i32::from(date.month == 12);
         loop {
-            // In December 9999 the first candidate is in year 10000; skip it.
-            if year <= MAX_YEAR {
-                let time = solar_term_datetime(year, term)?;
-                if time.date <= date {
-                    return Ok((term, time));
-                }
+            // In December 9999 the first candidate is 小寒 of year 10000, which
+            // falls on 31 December 9999, so evaluate it without the range check.
+            let time = if year > MAX_YEAR {
+                term_time(year, term)
+            } else {
+                solar_term_datetime(year, term)?
+            };
+            if time.date <= date {
+                return Ok((term, time));
             }
             if term == SolarTerm::XiaoHan {
                 year -= 1;
