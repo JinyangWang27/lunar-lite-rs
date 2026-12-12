@@ -89,6 +89,13 @@
 //!
 //! Requires the `astronomical` feature (on by default).
 //!
+//! # Solar terms and Chinese names
+//!
+//! [`SolarTerm`] names the 24 solar terms (节气). [`solar_term_datetime`],
+//! [`solar_term_on`] and [`current_solar_term`] locate them; they need the
+//! `astronomical` feature. [`LunarDate::to_chinese_string`] and the
+//! `chinese_name` methods give simplified-Chinese text such as `甲辰年正月初一`.
+//!
 //! ```
 //! # #[cfg(feature = "astronomical")] {
 //! use lunar_lite::li_chun_datetime;
@@ -103,11 +110,13 @@
 //!
 //! - `astronomical` (default): the astronomical backend. Extends conversion to
 //!   solar years `1..=9999` and enables [`four_pillars_from_solar_date`],
-//!   [`four_pillars_from_solar_date_with_options`] and [`li_chun_datetime`].
+//!   [`four_pillars_from_solar_date_with_options`], [`li_chun_datetime`] and
+//!   the solar-term functions [`solar_term_datetime`], [`solar_term_on`] and
+//!   [`current_solar_term`].
 //!   Without it, the crate is table-only: a fraction of the code size, and
 //!   conversions cost a few nanoseconds instead of about a microsecond.
-//! - `serde`: derive `Serialize`/`Deserialize` for the public date and
-//!   stem-branch types.
+//! - `serde`: derive `Serialize`/`Deserialize` for the public date,
+//!   stem-branch and solar-term types.
 
 #![cfg_attr(docsrs, feature(doc_cfg))]
 // The crate docs link to items that only exist with the `astronomical`
@@ -126,11 +135,13 @@ struct ReadmeZhDoctests;
 #[cfg(feature = "astronomical")]
 mod astronomical;
 mod calendar;
+mod chinese_names;
 mod convert;
 mod date;
 mod error;
 #[cfg(feature = "astronomical")]
 mod four_pillars;
+mod jieqi;
 mod julian_day;
 mod lunar_month;
 mod normalize;
@@ -152,6 +163,10 @@ pub use four_pillars::{
     FourPillars, MonthDivide, StemBranchOptions, YearDivide, four_pillars_from_solar_date,
     four_pillars_from_solar_date_with_options,
 };
+pub use jieqi::SolarTerm;
+#[cfg(feature = "astronomical")]
+#[cfg_attr(docsrs, doc(cfg(feature = "astronomical")))]
+pub use jieqi::{current_solar_term, solar_term_datetime, solar_term_on};
 pub use lunar_month::{has_leap_month, leap_month, lunar_month_days, validate_lunar_date};
 pub use normalize::normalize_lunar_date;
 pub use sexagenary::{StemBranch, lunar_year_branch, lunar_year_stem, lunar_year_stem_branch};

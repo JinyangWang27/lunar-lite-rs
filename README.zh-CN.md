@@ -64,34 +64,33 @@ lunar-lite = { version = "2", default-features = false }
 
 ### 输出中文日期
 
-本库只返回数字和枚举，怎么显示由你决定：
-
 ```rust
-use lunar_lite::{SolarDate, lunar_year_stem_branch, solar_to_lunar};
-
-const STEMS: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
-const BRANCHES: [&str; 12] =
-    ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
-const MONTHS: [&str; 12] =
-    ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊"];
-const DAYS: [&str; 30] = [
-    "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
-    "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
-    "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十",
-];
+use lunar_lite::{SolarDate, solar_to_lunar};
 
 let lunar = solar_to_lunar(SolarDate { year: 2023, month: 3, day: 22 }).unwrap();
-let year = lunar_year_stem_branch(lunar.year);
-let text = format!(
-    "{}{}年{}{}月{}",
-    STEMS[year.stem().index()],
-    BRANCHES[year.branch().index()],
-    if lunar.is_leap_month { "闰" } else { "" },
-    MONTHS[usize::from(lunar.month) - 1],
-    DAYS[usize::from(lunar.day) - 1],
-);
-assert_eq!(text, "癸卯年闰二月初一");
+assert_eq!(lunar.to_chinese_string(), "癸卯年闰二月初一");
+assert_eq!(lunar.chinese_month_name(), "闰二月");
+assert_eq!(lunar.chinese_day_name(), "初一");
 ```
+
+月名、日名与香港天文台对照表和 tyme4rs 一致：正月至十二月，初一至三十。`StemBranch` 输出为 `甲子`；天干、地支和生肖都有 `chinese_name`（生肖用 `chinese_zodiac`）。
+
+### 二十四节气
+
+```rust
+use lunar_lite::{SolarDate, SolarTerm, current_solar_term, solar_term_datetime, solar_term_on};
+
+let qing_ming = solar_term_datetime(2025, SolarTerm::QingMing).unwrap();
+assert_eq!(qing_ming.date, SolarDate { year: 2025, month: 4, day: 4 });
+
+let winter = SolarDate { year: 2024, month: 12, day: 21 };
+assert_eq!(solar_term_on(winter).unwrap(), Some(SolarTerm::DongZhi));
+
+let (term, _starts) = current_solar_term(SolarDate { year: 2025, month: 1, day: 3 }).unwrap();
+assert_eq!(term.chinese_name(), "冬至");
+```
+
+时间为北京时间（UTC+8），精确到秒。节气需要默认开启的 `astronomical` 特性。
 
 ### 闰月
 
@@ -139,6 +138,7 @@ assert_eq!(pillars.monthly.branch(), EarthlyBranch::Shen);
 | 推算六十甲子 | `StemBranch`、`HeavenlyStem`、`EarthlyBranch` |
 | 由钟表时间得到时辰 | `time_index`、`time_index_to_branch`、`is_early_zi`、`is_late_zi` |
 | 查立春的精确时刻 | `li_chun_datetime` |
+| 查任一节气及其名称 | `SolarTerm`、`solar_term_datetime`、`solar_term_on`、`current_solar_term` |
 | 校验或规整农历日期 | `validate_lunar_date`、`normalize_lunar_date` |
 
 完整接口和各种错误的说明见 [docs.rs](https://docs.rs/lunar-lite)（英文）。
@@ -156,6 +156,7 @@ assert_eq!(pillars.monthly.branch(), EarthlyBranch::Shen);
 |---|---|
 | 1901–2100 年 | 与香港天文台的对照表逐日核对。只有一个月不同：2057 年 9 月的朔非常接近午夜，各家历书对它的记载也不一致。 |
 | 1850–2150 年的其余年份 | 来自同一张表，由天文模型生成，没有与公布的历书核对过。其中 1856–1896 年间有 8 个月与 lunar-lite 0.1–1.0 相差一天，目前没有找到独立来源判断哪边正确。 |
+| 节气，1901–2100 年 | 与香港天文台对照表核对：4800 个日期中 4794 个一致。其余 6 个节气都在午夜前后 15 分钟内，天文台的历表把它们算到了相邻的一天。tyme4rs 按日计算的结果与天文台有 9 处不同。 |
 | 1–9999 年的其余年份 | 由天文模型实时计算。离现在越远，结果越接近推算，不宜当作史料。 |
 
 天文模型与 [`tyme4rs`](https://github.com/6tail/tyme4rs) 一致。只有 1906–1957 年间的 11 个月例外：模型与香港天文台的对照表差一天，本库以天文台为准。例如 1954 年春节是 2 月 3 日，不是 2 月 4 日。这些月份和出处列在 [`corrections.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/data/lunar_table/corrections.txt) 里，测试会确认除此之外没有别的差异。
@@ -173,7 +174,6 @@ assert_eq!(pillars.monthly.branch(), EarthlyBranch::Shen);
 
 ## 不包含的功能
 
-- **完整的二十四节气：** 目前只公开立春。
 - **真太阳时：** 如有需要，请先修正时间再传入。
 - **排盘：** 不提供紫微斗数等排盘功能。
 

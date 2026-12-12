@@ -37,3 +37,11 @@ fn serde_rejects_invalid_stem_branch_pair() {
     let err = serde_json::from_str::<StemBranch>(json).unwrap_err();
     assert!(err.to_string().contains("Invalid stem-branch pair"));
 }
+
+#[test]
+fn solar_term_round_trips_as_snake_case() {
+    let json = serde_json::to_string(&lunar_lite::SolarTerm::QingMing).unwrap();
+    assert_eq!(json, "\"qing_ming\"");
+    let back: lunar_lite::SolarTerm = serde_json::from_str(&json).unwrap();
+    assert_eq!(back, lunar_lite::SolarTerm::QingMing);
+}
