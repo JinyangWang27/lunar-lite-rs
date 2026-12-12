@@ -1,0 +1,60 @@
+# Contributing
+
+## Checks
+
+Run these before opening a pull request:
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-features
+cargo clippy --all-targets --no-default-features -- -D warnings
+cargo test --no-default-features
+cargo test --no-default-features --features serde
+```
+
+CI also tests on Windows and macOS, checks that the library builds with Rust
+1.85 and for WebAssembly, builds the docs with warnings denied, and builds the
+packaged crate.
+
+The Rust examples in `README.md` and `README.zh-CN.md` run as doctests with the
+default features. When you change one README, update the other.
+
+## Calendar data
+
+| Directory | What it holds |
+|---|---|
+| [`data/lunar_table/`](data/lunar_table/README.md) | The 1850–2150 table and the historical corrections. Its README explains how to add a correction and regenerate the table. |
+| [`data/astronomical/`](data/astronomical/README.md) | Constants for the astronomical model. |
+
+A correction needs an independent, published calendar that supports it.
+
+## Four-pillar fixtures
+
+`tests/fixtures/four_pillars.json` is generated with the TypeScript
+[`lunar-lite`](https://github.com/SylarLong/lunar-lite). Only regenerating it
+needs Node.js:
+
+```sh
+cd tools/lunar-lite-reference
+npm install
+npm run generate-four-pillars-fixtures
+```
+
+## Benchmarks
+
+[`bench/versions/`](bench/versions/README.md) compares every published version,
+and tyme4rs, for speed, size and results.
+
+## Releases
+
+[release-plz](https://release-plz.dev/) manages releases:
+
+1. Merge changes into `main` with a
+   [Conventional Commits](https://www.conventionalcommits.org/) title. Mark a
+   breaking change with `!`, for example `feat!: ...`. release-plz doesn't
+   detect changes to what a Cargo feature includes.
+2. release-plz opens or updates a release pull request with the new version and
+   changelog. Check both.
+3. Merging that pull request publishes to crates.io and creates the GitHub
+   release. This needs the `CARGO_REGISTRY_TOKEN` repository secret.
