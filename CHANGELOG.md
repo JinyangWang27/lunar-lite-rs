@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v1.3.0...v2.0.0) - 2026-12-12
+
+### Added
+
+- [**breaking**] make the feature split a 2.0.0 release
+- compact lunar-year table backend and optional astronomical feature
+
+### Fixed
+
+- address review round 6 (CRLF checkouts)
+- address review round 5
+- address review round 4
+- *(bench)* address review round 3
+- *(bench)* address review round 2
+- address review round 1 (test logic, bench harness)
+
 This release changes what `default-features = false` means, so it is a major
 version. If you use the default features, your code compiles unchanged; only
 the conversion results under "Fixed" differ. If you set
