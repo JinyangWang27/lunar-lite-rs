@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `HeavenlyStem` and `EarthlyBranch`; `EarthlyBranch::chinese_zodiac`; and
   `Display` for `StemBranch` (`甲子`). They work in the table-only build.
 
+### Fixed
+
+- `StemBranch::from_lunar_year` and `lunar_year_stem_branch` (and so
+  `lunar_year_stem` and `lunar_year_branch`) no longer overflow for years
+  near `i32::MIN`; debug builds panicked there.
+
 ## [2.0.1](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.0.0...v2.0.1) - 2026-12-12
 
 ### Fixed
