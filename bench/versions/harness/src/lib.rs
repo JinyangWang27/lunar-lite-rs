@@ -103,8 +103,8 @@ lunar_lite_backends! {
     V1_2_0 => ll_1_2_0, "1.2.0";
     V1_2_1 => ll_1_2_1, "1.2.1";
     V1_3_0 => ll_1_3_0, "1.3.0";
-    V1_4_0 => ll_1_4_0, "1.4.0";
-    V1_4_0Table => ll_1_4_0_table, "1.4.0-table";
+    V2_0_0 => ll_2_0_0, "2.0.0";
+    V2_0_0Table => ll_2_0_0_table, "2.0.0-table";
 }
 
 /// `tyme4rs` 1.5.0, the upstream the 1.1.0+ backend was adapted from.
@@ -174,8 +174,8 @@ pub const ENTRIES: &[Entry] = &[
     entry::<V1_2_0>(),
     entry::<V1_2_1>(),
     entry::<V1_3_0>(),
-    entry::<V1_4_0>(),
-    entry::<V1_4_0Table>(),
+    entry::<V2_0_0>(),
+    entry::<V2_0_0Table>(),
     entry::<Tyme>(),
 ];
 
@@ -199,8 +199,8 @@ macro_rules! for_each_backend {
         $m!($crate::V1_2_0);
         $m!($crate::V1_2_1);
         $m!($crate::V1_3_0);
-        $m!($crate::V1_4_0);
-        $m!($crate::V1_4_0Table);
+        $m!($crate::V2_0_0);
+        $m!($crate::V2_0_0Table);
         $m!($crate::Tyme);
     };
 }

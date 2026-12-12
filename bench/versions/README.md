@@ -27,7 +27,7 @@ it is not part of the published crate, and it never touches `src/`.
 ```sh
 cd bench/versions
 ./scripts/fetch.sh          # once; needs network for crates.io
-./scripts/vendor_local.sh   # vendors this working tree as 1.4.0 / 1.4.0-table (re-run after edits)
+./scripts/vendor_local.sh   # vendors this working tree as 2.0.0 / 2.0.0-table (re-run after edits)
 ./scripts/run_all.sh        # ~10 min; run on an idle machine on AC power
 # or individual steps:
 cargo bench -p lunar-lite-version-bench --bench convert -- 's2l/repeated'

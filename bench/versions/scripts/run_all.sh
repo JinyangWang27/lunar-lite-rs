@@ -25,7 +25,7 @@ cargo build -q --release -p lunar-lite-version-bench --bins
 ./target/release/oracle_check hko/hko.csv results/hko_runs.csv > results/hko_summary.csv
 
 echo "kind,backend,workload,calls,allocs,bytes,peak_live_bytes,allocs_per_call,bytes_per_call" > results/alloc.csv
-for b in 0.1.0 0.2.0 0.3.0 0.3.1 0.3.2 0.3.3 1.0.0 1.1.0 1.2.0 1.2.1 1.3.0 1.4.0 1.4.0-table tyme; do
+for b in 0.1.0 0.2.0 0.3.0 0.3.1 0.3.2 0.3.3 1.0.0 1.1.0 1.2.0 1.2.1 1.3.0 2.0.0 2.0.0-table tyme; do
   ./target/release/alloc "$b" >> results/alloc.csv
 done
 

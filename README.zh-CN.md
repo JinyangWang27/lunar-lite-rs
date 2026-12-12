@@ -53,7 +53,7 @@ cargo add lunar-lite
 
 ```toml
 [dependencies]
-lunar-lite = { version = "1.4", default-features = false }
+lunar-lite = { version = "2", default-features = false }
 ```
 
 此时年表范围之外的日期返回 `SolarYearOutOfRange` / `LunarYearOutOfRange`。

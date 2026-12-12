@@ -58,7 +58,7 @@ showing today's lunar date), turn the astronomical backend off:
 
 ```toml
 [dependencies]
-lunar-lite = { version = "1.4", default-features = false }
+lunar-lite = { version = "2", default-features = false }
 ```
 
 Dates outside the table then return `SolarYearOutOfRange` /

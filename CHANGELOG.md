@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+This release changes what `default-features = false` means, so it is a major
+version. If you use the default features, your code compiles unchanged; only
+the conversion results under "Fixed" differ. If you set
+`default-features = false`, see the first breaking change below.
+
 ### Added
 
 - A compact lunar-year table for lunar years `1850..=2150` (about 1.2 KiB,
@@ -32,17 +37,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** the four-pillar API (`four_pillars_from_solar_date*`,
+  `FourPillars`, `StemBranchOptions`, `YearDivide`, `MonthDivide`),
+  `li_chun_datetime` and `SolarTermDateTime` are now behind the default `astronomical` feature.
+  Before 2.0 there were no default features, so `default-features = false`
+  had no effect; it now removes these items and the out-of-table range. To
+  keep them, add `features = ["astronomical"]`.
+- **Breaking:** without the `astronomical` feature, dates outside lunar years
+  `1850..=2150` (solar `1850-02-12..=2151-02-15`) return
+  `SolarYearOutOfRange` or `LunarYearOutOfRange`.
 - Conversion results change for the 330 days in the corrected months above.
   These are now the only intended differences from tyme4rs 1.5.0; the oracle
   tests assert this.
-- The four-pillar API (`four_pillars_from_solar_date*`, `FourPillars`,
-  `StemBranchOptions`, `YearDivide`, `MonthDivide`), `li_chun_datetime` and
-  `SolarTermDateTime` are now behind the default `astronomical` feature.
-  Builds that already set `default-features = false` lose these items and
-  the out-of-table range unless they enable `features = ["astronomical"]`.
-- Without the `astronomical` feature, dates outside lunar years `1850..=2150`
-  (solar `1850-02-12..=2151-02-15`) return `SolarYearOutOfRange` or
-  `LunarYearOutOfRange`.
 
 ### Performance
 

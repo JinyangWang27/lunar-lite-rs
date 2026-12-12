@@ -17,7 +17,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$HERE"
-VARIANTS=(none v0_1_0 v0_2_0 v0_3_0 v0_3_1 v0_3_2 v0_3_3 v1_0_0 v1_1_0 v1_2_0 v1_2_1 v1_3_0 v1_4_0 v1_4_0_table tyme)
+VARIANTS=(none v0_1_0 v0_2_0 v0_3_0 v0_3_1 v0_3_2 v0_3_3 v1_0_0 v1_1_0 v1_2_0 v1_2_1 v1_3_0 v2_0_0 v2_0_0_table tyme)
 OUT="$HERE/results/size.csv"
 echo "target,profile,variant,file_bytes,section_bytes,text_bytes,const_bytes,max_rss_bytes" > "$OUT"
 

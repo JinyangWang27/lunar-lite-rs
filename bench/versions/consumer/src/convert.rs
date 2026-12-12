@@ -23,8 +23,8 @@ macro_rules! ll {
 #[cfg(feature = "v1_2_0")] ll!(ll_1_2_0);
 #[cfg(feature = "v1_2_1")] ll!(ll_1_2_1);
 #[cfg(feature = "v1_3_0")] ll!(ll_1_3_0);
-#[cfg(feature = "v1_4_0")] ll!(ll_1_4_0);
-#[cfg(feature = "v1_4_0_table")] ll!(ll_1_4_0_table);
+#[cfg(feature = "v2_0_0")] ll!(ll_2_0_0);
+#[cfg(feature = "v2_0_0_table")] ll!(ll_2_0_0_table);
 
 #[cfg(feature = "tyme")]
 #[inline(never)]
