@@ -23,6 +23,7 @@ include = [
     "LICENSE",
     "LICENSE-THIRD-PARTY.md",
     "README.md",
+    "README.zh-CN.md",
     "build.rs",
     "data/**",
     "src/**",
