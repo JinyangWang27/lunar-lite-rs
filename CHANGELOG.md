@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The 24 solar terms (二十四节气): a `SolarTerm` enum with Chinese names, and,
+  with the `astronomical` feature, `solar_term_datetime` (a term's exact
+  China Standard Time datetime in a year), `solar_term_on` (the term that
+  starts on a day) and `current_solar_term` (the term in effect on a day).
+  Over 1901–2100, 4,794 of the 4,800 term dates match the Hong Kong
+  Observatory's tables; the other six fall within 15 minutes of midnight.
+  The exact times match tyme4rs 1.5.0 to the second. The day is the date of
+  that exact time, which differs from tyme4rs's `SolarTerm::get_solar_day` in
+  a few years (for example 寒露 1912 is on 9 October, as the Observatory
+  publishes, not 8 October).
+- Chinese names: `LunarDate::to_chinese_string` (`甲辰年正月初一`),
+  `chinese_month_name` and `chinese_day_name`; `chinese_name` on
+  `HeavenlyStem` and `EarthlyBranch`; `EarthlyBranch::chinese_zodiac`; and
+  `Display` for `StemBranch` (`甲子`). They work in the table-only build.
+
 ## [2.0.1](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.0.0...v2.0.1) - 2026-12-12
 
 ### Fixed

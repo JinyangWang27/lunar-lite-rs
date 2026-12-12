@@ -71,27 +71,36 @@ The minimum supported Rust version is 1.85.
 
 ### Print a date in Chinese
 
-The library returns numbers and enums and leaves the wording to you:
-
 ```rust
-use lunar_lite::{SolarDate, lunar_year_stem_branch, solar_to_lunar};
-
-const STEMS: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
-const BRANCHES: [&str; 12] =
-    ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+use lunar_lite::{SolarDate, solar_to_lunar};
 
 let lunar = solar_to_lunar(SolarDate { year: 2023, month: 3, day: 22 }).unwrap();
-let year = lunar_year_stem_branch(lunar.year);
-let text = format!(
-    "{}{}年{}{}月{}日",
-    STEMS[year.stem().index()],
-    BRANCHES[year.branch().index()],
-    if lunar.is_leap_month { "闰" } else { "" },
-    lunar.month,
-    lunar.day,
-);
-assert_eq!(text, "癸卯年闰2月1日");
+assert_eq!(lunar.to_chinese_string(), "癸卯年闰二月初一");
+assert_eq!(lunar.chinese_month_name(), "闰二月");
+assert_eq!(lunar.chinese_day_name(), "初一");
 ```
+
+The names follow the Hong Kong Observatory's tables and tyme4rs: 正月 to
+十二月, 初一 to 三十. `StemBranch` prints as `甲子`, and stems, branches and
+zodiac animals have a `chinese_name` (`chinese_zodiac` for the animal).
+
+### Solar terms (节气)
+
+```rust
+use lunar_lite::{SolarDate, SolarTerm, current_solar_term, solar_term_datetime, solar_term_on};
+
+let qing_ming = solar_term_datetime(2025, SolarTerm::QingMing).unwrap();
+assert_eq!(qing_ming.date, SolarDate { year: 2025, month: 4, day: 4 });
+
+let winter = SolarDate { year: 2024, month: 12, day: 21 };
+assert_eq!(solar_term_on(winter).unwrap(), Some(SolarTerm::DongZhi));
+
+let (term, _starts) = current_solar_term(SolarDate { year: 2025, month: 1, day: 3 }).unwrap();
+assert_eq!(term.chinese_name(), "冬至");
+```
+
+Times are China Standard Time (UTC+8), to the second. Solar terms need the
+default `astronomical` feature.
 
 ### Leap months
 
@@ -146,6 +155,7 @@ against its output.
 | To work with the sixty-step cycle | `StemBranch`, `HeavenlyStem`, `EarthlyBranch` |
 | The 时辰 for a clock time | `time_index`, `time_index_to_branch`, `is_early_zi`, `is_late_zi` |
 | The exact time of 立春 (Start of Spring) | `li_chun_datetime` |
+| Every solar term, with its Chinese name | `SolarTerm`, `solar_term_datetime`, `solar_term_on`, `current_solar_term` |
 | To check or clean up a lunar date | `validate_lunar_date`, `normalize_lunar_date` |
 
 The full API, with every error case, is on [docs.rs](https://docs.rs/lunar-lite).
@@ -169,6 +179,7 @@ The full API, with every error case, is on [docs.rs](https://docs.rs/lunar-lite)
 |---|---|
 | 1901–2100 | Compared day by day with the Hong Kong Observatory's tables. One month differs: the new moon of September 2057 falls very close to midnight, and published calendars disagree about it. |
 | Rest of 1850–2150 | The same table, generated from the astronomical model. Not checked against a published calendar. Eight months between 1856 and 1896 differ by one day from lunar-lite 0.1–1.0, and we have no independent source to settle them. |
+| Solar terms, 1901–2100 | Compared with the Hong Kong Observatory's tables: 4,794 of the 4,800 dates match. The other six terms fall within 15 minutes of midnight, where the Observatory's ephemeris puts them on the neighbouring day. tyme4rs's calendar day differs from the Observatory in nine. |
 | Other years, 1–9999 | The astronomical model, computed on the fly. The further from today, the more it is an extrapolation and the less it is a historical record. |
 
 The model follows [`tyme4rs`](https://github.com/6tail/tyme4rs). lunar-lite
@@ -196,7 +207,6 @@ conversion. To run it yourself, see
 
 ## What it doesn't do
 
-- **Full solar-term (节气) list:** only 立春 is exposed.
 - **True solar time:** apply any correction before calling the library.
 - **Charts:** Zi Wei Dou Shu (紫微斗数) and other charting is out of scope.
 
