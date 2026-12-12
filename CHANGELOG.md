@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.0.1...v2.1.0) - 2026-12-12
+
+### Added
+
+- add the 24 solar terms and Chinese names ([#36](https://github.com/JinyangWang27/lunar-lite-rs/pull/36))
+
+### Other
+
+- Update funding information in FUNDING.yml
+- rewrite the READMEs, and extend CI ([#33](https://github.com/JinyangWang27/lunar-lite-rs/pull/33))
+
 ### Added
 
 - The 24 solar terms (二十四节气): a `SolarTerm` enum with Chinese names, and,
