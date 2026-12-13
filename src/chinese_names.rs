@@ -7,13 +7,14 @@ use std::fmt;
 
 use crate::{EarthlyBranch, HeavenlyStem, LunarDate, StemBranch, lunar_year_stem_branch};
 
-const STEM_NAMES: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+pub(crate) const STEM_NAMES: [&str; 10] =
+    ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
 
-const BRANCH_NAMES: [&str; 12] = [
+pub(crate) const BRANCH_NAMES: [&str; 12] = [
     "子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥",
 ];
 
-const ZODIAC_NAMES: [&str; 12] = [
+pub(crate) const ZODIAC_NAMES: [&str; 12] = [
     "鼠", "牛", "虎", "兔", "龙", "蛇", "马", "羊", "猴", "鸡", "狗", "猪",
 ];
 
@@ -47,7 +48,7 @@ const LEAP_MONTH_NAMES: [&str; 12] = [
     "闰十二月",
 ];
 
-const DAY_NAMES: [&str; 30] = [
+pub(crate) const DAY_NAMES: [&str; 30] = [
     "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十", "十一", "十二",
     "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "廿一", "廿二", "廿三", "廿四",
     "廿五", "廿六", "廿七", "廿八", "廿九", "三十",

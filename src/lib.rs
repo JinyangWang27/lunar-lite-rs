@@ -95,6 +95,10 @@
 //! [`solar_term_on`] and [`current_solar_term`] locate them; they need the
 //! `astronomical` feature. [`LunarDate::to_chinese_string`] and the
 //! `chinese_name` methods give simplified-Chinese text such as `甲辰年正月初一`.
+//! [`ParsedLunarDate`] reads such text back (given a reference year, since a
+//! stem-branch year repeats every 60 years), as well as forms like `腊月廿三`.
+//! [`LunarDate`]'s `FromStr` reads text with a numbered year, such as
+//! `2025年闰六月初一`.
 //!
 //! ```
 //! # #[cfg(feature = "astronomical")] {
@@ -116,7 +120,7 @@
 //!   Without it, the crate is table-only: a fraction of the code size, and
 //!   conversions cost a few nanoseconds instead of about a microsecond.
 //! - `serde`: derive `Serialize`/`Deserialize` for the public date,
-//!   stem-branch and solar-term types.
+//!   stem-branch and solar-term types, including [`ParsedLunarDate`].
 
 #![cfg_attr(docsrs, feature(doc_cfg))]
 // The crate docs link to items that only exist with the `astronomical`
@@ -145,6 +149,7 @@ mod jieqi;
 mod julian_day;
 mod lunar_month;
 mod normalize;
+mod parse;
 mod sexagenary;
 #[cfg(feature = "astronomical")]
 mod solar_term_datetime;
@@ -156,7 +161,7 @@ mod time_index;
 
 pub use convert::{lunar_to_solar, solar_to_lunar};
 pub use date::{LunarDate, SolarDate};
-pub use error::{LunarError, StemBranchError};
+pub use error::{LunarError, ParseLunarDateError, StemBranchError};
 #[cfg(feature = "astronomical")]
 #[cfg_attr(docsrs, doc(cfg(feature = "astronomical")))]
 pub use four_pillars::{
@@ -169,6 +174,7 @@ pub use jieqi::SolarTerm;
 pub use jieqi::{current_solar_term, solar_term_datetime, solar_term_on};
 pub use lunar_month::{has_leap_month, leap_month, lunar_month_days, validate_lunar_date};
 pub use normalize::normalize_lunar_date;
+pub use parse::{ParsedLunarDate, ParsedLunarYear};
 pub use sexagenary::{StemBranch, lunar_year_branch, lunar_year_stem, lunar_year_stem_branch};
 #[cfg(feature = "astronomical")]
 #[cfg_attr(docsrs, doc(cfg(feature = "astronomical")))]

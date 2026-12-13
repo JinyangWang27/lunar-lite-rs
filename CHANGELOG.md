@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Parse Chinese lunar dates: `FromStr` for `LunarDate` (`"2025年闰六月初一"`),
+  and `ParsedLunarDate` for text without a numbered year (`"腊月廿三"`,
+  `"甲辰年正月初一"`), whose `resolve` settles the year from a reference
+  year. It reads `to_chinese_string`'s output for every valid date, Chinese
+  or Arabic digits, `冬月`/`腊月`, `廿`/`二十` days and an optional `农历`
+  prefix. With the `serde` feature, the new types serialize. New
+  error type `ParseLunarDateError`. Works in the table-only build.
+
 ## [2.1.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.0.1...v2.1.0) - 2026-12-12
 
 ### Added

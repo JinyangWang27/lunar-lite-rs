@@ -43,6 +43,32 @@ pub enum LunarError {
     InvalidTimeIndex { time_index: u8 },
 }
 
+/// Errors from parsing a Chinese lunar date, such as `"2025年闰六月初一"`.
+///
+/// This enum is `#[non_exhaustive]`: new variants may be added in future
+/// releases, so downstream `match` expressions should include a wildcard arm.
+#[derive(Debug, Error, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ParseLunarDateError {
+    /// The text is not a Chinese lunar date in the accepted format.
+    /// `position` is the byte offset where the parser expected `expected`.
+    #[error("Invalid Chinese lunar date: expected {expected} at byte {position}")]
+    #[non_exhaustive]
+    Syntax {
+        position: usize,
+        expected: &'static str,
+    },
+    /// The text parsed, but has no numbered year (it had none, or a
+    /// stem-branch one), so it does not name one [`LunarDate`](crate::LunarDate).
+    /// Use [`ParsedLunarDate::resolve`](crate::ParsedLunarDate::resolve).
+    #[error("Chinese lunar date has no numbered year")]
+    NoNumberedYear,
+    /// The text names a date that does not exist, or a year outside the
+    /// supported range.
+    #[error(transparent)]
+    Invalid(#[from] LunarError),
+}
+
 /// Errors from constructing a [`StemBranch`](crate::StemBranch).
 ///
 /// This enum is `#[non_exhaustive]`: new variants may be added in future
