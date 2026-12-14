@@ -84,6 +84,28 @@ The names follow the Hong Kong Observatory's tables and tyme4rs: 正月 to
 十二月, 初一 to 三十. `StemBranch` prints as `甲子`, and stems, branches and
 zodiac animals have a `chinese_name` (`chinese_zodiac` for the animal).
 
+### Read a date written in Chinese
+
+```rust
+use lunar_lite::{LunarDate, ParsedLunarDate};
+
+// With a numbered year, the text names one date.
+let date: LunarDate = "2025年闰六月初一".parse().unwrap();
+assert_eq!(date, LunarDate { year: 2025, month: 6, day: 1, is_leap_month: true });
+
+// Without one, or with a stem-branch year, give a year to settle it.
+let parsed: ParsedLunarDate = "腊月廿三".parse().unwrap();
+assert_eq!(parsed.resolve(2024).unwrap().day, 23);
+let parsed: ParsedLunarDate = "甲辰年正月初一".parse().unwrap();
+assert_eq!(parsed.resolve(2030).unwrap().year, 2024);
+```
+
+It reads what `to_chinese_string` prints for any valid date, and common
+variants: Chinese or
+Arabic digits (`二〇二五年`, `8月15`), `冬月` and `腊月`, `廿三` or `二十三`, and
+an optional `农历` prefix. A stem-branch year resolves to the nearest year
+with that name, from 30 years before the given year to 29 after.
+
 ### Solar terms (节气)
 
 ```rust
@@ -157,6 +179,7 @@ against its output.
 | The exact time of 立春 (Start of Spring) | `li_chun_datetime` |
 | Every solar term, with its Chinese name | `SolarTerm`, `solar_term_datetime`, `solar_term_on`, `current_solar_term` |
 | To check or clean up a lunar date | `validate_lunar_date`, `normalize_lunar_date` |
+| To read a lunar date written in Chinese | `str::parse::<LunarDate>`, `ParsedLunarDate` |
 
 The full API, with every error case, is on [docs.rs](https://docs.rs/lunar-lite).
 

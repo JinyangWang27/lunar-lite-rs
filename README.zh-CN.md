@@ -75,6 +75,24 @@ assert_eq!(lunar.chinese_day_name(), "初一");
 
 月名、日名与香港天文台对照表和 tyme4rs 一致：正月至十二月，初一至三十。`StemBranch` 输出为 `甲子`；天干、地支和生肖都有 `chinese_name`（生肖用 `chinese_zodiac`）。
 
+### 解析中文日期
+
+```rust
+use lunar_lite::{LunarDate, ParsedLunarDate};
+
+// 带数字年份时，文字即对应唯一日期。
+let date: LunarDate = "2025年闰六月初一".parse().unwrap();
+assert_eq!(date, LunarDate { year: 2025, month: 6, day: 1, is_leap_month: true });
+
+// 没有年份或使用干支纪年时，需给出参考年份。
+let parsed: ParsedLunarDate = "腊月廿三".parse().unwrap();
+assert_eq!(parsed.resolve(2024).unwrap().day, 23);
+let parsed: ParsedLunarDate = "甲辰年正月初一".parse().unwrap();
+assert_eq!(parsed.resolve(2030).unwrap().year, 2024);
+```
+
+可读回任意有效日期的 `to_chinese_string` 输出，也接受常见写法：汉字或阿拉伯数字（`二〇二五年`、`8月15`）、`冬月` 与 `腊月`、`廿三` 或 `二十三`，以及可选的 `农历` 前缀。干支年取离参考年份最近的同名年份：参考年份之前 30 年至之后 29 年。
+
 ### 二十四节气
 
 ```rust
@@ -140,6 +158,7 @@ assert_eq!(pillars.monthly.branch(), EarthlyBranch::Shen);
 | 查立春的精确时刻 | `li_chun_datetime` |
 | 查任一节气及其名称 | `SolarTerm`、`solar_term_datetime`、`solar_term_on`、`current_solar_term` |
 | 校验或规整农历日期 | `validate_lunar_date`、`normalize_lunar_date` |
+| 解析中文农历日期 | `str::parse::<LunarDate>`、`ParsedLunarDate` |
 
 完整接口和各种错误的说明见 [docs.rs](https://docs.rs/lunar-lite)（英文）。
 
