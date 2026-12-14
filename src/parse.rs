@@ -599,6 +599,10 @@ mod tests {
             2024,
         )));
         for (text, expected) in [
+            (
+                "一二三四五六七八九〇年正月初一",
+                parsed(n(1_234_567_890), 1, 1, false),
+            ),
             ("腊月廿", parsed(None, 12, 20, false)),
             ("腊月卅", parsed(None, 12, 30, false)),
             ("八月一日", parsed(None, 8, 1, false)),
