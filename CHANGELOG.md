@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.1.0...v2.2.0) - 2026-12-14
+
+### Added
+
+- parse Chinese lunar dates ([#37](https://github.com/JinyangWang27/lunar-lite-rs/pull/37))
+
 ### Added
 
 - Parse Chinese lunar dates: `FromStr` for `LunarDate` (`"2025年闰六月初一"`),
