@@ -82,7 +82,7 @@ The package is typed, and `help(lunar_lite)` documents every function.
 | Other years, 1–9999 | An astronomical model. The further from today, the more it is an extrapolation. |
 
 The wheels cover all of these. A
-[build without the model](#building-from-source) covers lunar years 1850–2150
+[build without the model](#table-only-build) covers lunar years 1850–2150
 only. The
 [main README](https://github.com/JinyangWang27/lunar-lite-rs#accuracy-and-range)
 has the details.
@@ -123,9 +123,21 @@ uv run ruff check && uv run ruff format --check && uv run mypy
 uv run python -m mypy.stubtest lunar_lite --allowlist stubtest-allowlist.txt
 ```
 
-The Cargo feature `astronomical` is on by default. `uv run maturin build
---no-default-features` leaves it out, together with solar terms and the four
-pillars.
+### Table-only build
+
+The wheels include the astronomical model, and the Rust crate uses the built-in
+table by itself for the dates it covers, so most people need nothing else. To
+leave the model out, build without the Cargo feature `astronomical`:
+
+```sh
+pip install lunar-lite --no-binary lunar-lite --config-settings=build-args="--no-default-features"
+```
+
+That build covers lunar years 1850–2150 and has no solar terms or four pillars.
+The type stub always describes the full package, so a type checker does not
+report those missing names; importing them raises `ImportError`.
+
+### Type stub
 
 `lunar_lite.pyi` is written by hand. Its docstrings must match the ones in
 `src/`, and the tests check that.

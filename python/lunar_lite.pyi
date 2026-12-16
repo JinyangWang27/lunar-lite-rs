@@ -3,7 +3,7 @@
 import datetime
 from typing import Final, Literal, final
 
-from typing_extensions import Self
+from typing_extensions import Never, Self
 
 __all__ = [
     "FourPillars",
@@ -134,6 +134,8 @@ class StemBranch:
     and FourPillars.
     """
 
+    # Cannot be constructed: no argument satisfies Never.
+    def __new__(cls, _: Never, /) -> Self: ...
     @property
     def stem(self) -> str:
         """The Heavenly Stem (天干), such as '甲'."""
@@ -160,6 +162,9 @@ class SolarTerm:
     The first is XIAO_HAN (小寒) in early January and the last is DONG_ZHI (冬至)
     in late December.
     """
+
+    # Cannot be constructed: no argument satisfies Never.
+    def __new__(cls, _: Never, /) -> Self: ...
 
     XIAO_HAN: Final[SolarTerm]
     DA_HAN: Final[SolarTerm]
@@ -218,6 +223,8 @@ class SolarTerm:
 class SolarTermDateTime:
     """The moment a solar term begins, in China Standard Time (UTC+8)."""
 
+    # Cannot be constructed: no argument satisfies Never.
+    def __new__(cls, _: Never, /) -> Self: ...
     @property
     def date(self) -> SolarDate:
         """The solar date."""
@@ -255,6 +262,8 @@ class FourPillars:
     str() gives the year, month, day and hour pillars separated by spaces.
     """
 
+    # Cannot be constructed: no argument satisfies Never.
+    def __new__(cls, _: Never, /) -> Self: ...
     @property
     def yearly(self) -> StemBranch:
         """The year pillar (年柱)."""

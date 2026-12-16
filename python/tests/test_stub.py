@@ -36,3 +36,17 @@ def test_stub_covers_the_module() -> None:
     """The stub documents every public name."""
     stub_names = {name for name, _ in _documented(STUB) if "." not in name}
     assert stub_names == {name for name in lunar_lite.__all__ if not name.startswith("_")}
+
+
+def test_types_without_a_constructor() -> None:
+    """Calling them fails, and mypy rejects it (it reports an unused ignore otherwise)."""
+    with pytest.raises(TypeError):
+        lunar_lite.StemBranch()  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        lunar_lite.SolarTerm()  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        lunar_lite.SolarTermDateTime()  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        lunar_lite.FourPillars()  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        lunar_lite.SolarTerm(0)  # type: ignore[arg-type]
