@@ -15,7 +15,9 @@ import re, sys
 path, name = sys.argv[1], sys.argv[2]
 text = open(path).read()
 text = re.sub(r'(?m)^name = "lunar-lite"$', f'name = "{name}"', text, count=1)
-text = re.sub(r'(?ms)^\[dev-dependencies\].*?(?=^\[|\Z)', '', text)
+# Sections that only make sense at the repository root.
+for section in ('dev-dependencies', 'workspace', 'profile.wheel'):
+    text = re.sub(rf'(?ms)^\[{re.escape(section)}\].*?(?=^\[|\Z)', '', text)
 open(path, "w").write(text)
 PY
   echo "vendored working tree as $label ($name)"

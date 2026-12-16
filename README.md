@@ -183,6 +183,18 @@ against its output.
 
 The full API, with every error case, is on [docs.rs](https://docs.rs/lunar-lite).
 
+## Python
+
+The [Python package](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/python/README.md)
+wraps this crate. It accepts `datetime.date` and covers years 1–9999:
+
+```python
+import datetime
+from lunar_lite import solar_to_lunar
+
+solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正月初一'
+```
+
 ## Good to know
 
 - **子时 is split in two.** `time_index` returns `0` for 00:00–00:59, `1` for
