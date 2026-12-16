@@ -1,0 +1,18 @@
+# The Python checks from .github/workflows/python.yml. Keep the versions equal to
+# the `dev` group in python/pyproject.toml.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        files: ^python/
+      - id: ruff-format
+        files: ^python/
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.4.1
+    hooks:
+      - id: mypy
+        files: ^python/
+        pass_filenames: false
+        args: [--config-file=python/pyproject.toml, python/lunar_lite.pyi, python/tests, python/bench]
+        additional_dependencies: [pytest]

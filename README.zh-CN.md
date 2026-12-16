@@ -162,6 +162,17 @@ assert_eq!(pillars.monthly.branch(), EarthlyBranch::Shen);
 
 完整接口和各种错误的说明见 [docs.rs](https://docs.rs/lunar-lite)（英文）。
 
+## Python
+
+[Python 包](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/python/README.md)（英文）封装了本库，可直接传入 `datetime.date`，支持公元 1–9999 年：
+
+```python
+import datetime
+from lunar_lite import solar_to_lunar
+
+solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正月初一'
+```
+
 ## 使用须知
 
 - **子时分早晚。** `time_index` 对 00:00–00:59 返回 `0`，丑时（01:00–02:59）返回 `1`，依此类推，23:00–23:59 返回 `12`。索引为 `12`（晚子时）时，四柱的日柱按第二天算。

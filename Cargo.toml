@@ -50,3 +50,15 @@ rustdoc-args = ["--cfg", "docsrs"]
 [dev-dependencies]
 serde_json = "1"
 tyme4rs = "=1.5.0"
+
+# `python/` holds the PyPI bindings. Cargo commands run here without
+# `--workspace` act on the `lunar-lite` crate only.
+[workspace]
+members = ["python"]
+
+# Python wheels only (`tool.maturin.profile` in python/pyproject.toml).
+[profile.wheel]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+strip = true

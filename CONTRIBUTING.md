@@ -20,6 +20,13 @@ packaged crate.
 The Rust examples in `README.md` and `README.zh-CN.md` run as doctests with the
 default features. When you change one README, update the other.
 
+## Python bindings
+
+[`python/`](python/README.md) holds the PyPI package. It only converts types and
+errors: calendar rules belong in the Rust crate. Its README has the build and
+test commands. To run ruff and mypy on each commit, install the hooks with
+`uvx pre-commit install`.
+
 ## Calendar data
 
 | Directory | What it holds |
@@ -58,3 +65,9 @@ and tyme4rs, for speed, size and results.
    changelog. Check both.
 3. Merging that pull request publishes to crates.io and creates the GitHub
    release. This needs the `CARGO_REGISTRY_TOKEN` repository secret.
+
+The Python package is released separately and never goes to crates.io. Set its
+version in `python/Cargo.toml`, merge, and push a matching `py-v<version>` tag:
+`.github/workflows/python.yml` then publishes to PyPI. This needs a
+[trusted publisher](https://docs.pypi.org/trusted-publishers/) on PyPI for this
+repository, the workflow `python.yml` and the environment `pypi`.

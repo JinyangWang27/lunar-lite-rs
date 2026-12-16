@@ -1,0 +1,94 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "lunar-lite"
+description = "Fast Chinese lunar calendar (农历) conversion, solar terms and four pillars, written in Rust."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+# Copies, because these must be inside the project directory. They are in a
+# directory of their own because the sdist has the originals at its top level.
+license-files = ["licenses/*"]
+authors = [{ name = "Jinyang Wang", email = "jinyang.wang27@outlook.com" }]
+keywords = ["chinese-calendar", "lunar-calendar", "lunar", "lunisolar", "bazi"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Natural Language :: Chinese (Simplified)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+# Read from Cargo.toml.
+dynamic = ["version"]
+
+[project.urls]
+Documentation = "https://github.com/JinyangWang27/lunar-lite-rs/blob/main/python/README.md"
+Repository = "https://github.com/JinyangWang27/lunar-lite-rs"
+Issues = "https://github.com/JinyangWang27/lunar-lite-rs/issues"
+
+[dependency-groups]
+dev = [
+    "lunar_python==1.5.0",
+    "maturin>=1.9,<2",
+    "mypy==2.4.1; python_version >= '3.10'",
+    "pytest>=8",
+    "ruff==0.17.7",
+]
+bench = [
+    "lunar_python==1.5.0",
+    "lunardate==0.3.1",
+    "sxtwl",
+    "zhdate==0.1",
+]
+
+[tool.maturin]
+module-name = "lunar_lite"
+profile = "wheel"
+# Maturin looks for the stub next to pyproject.toml, which the sdist moves.
+include = [{ path = "lunar_lite.pyi", format = "sdist" }]
+
+[tool.uv]
+# Rebuild the extension when the Rust sources change.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "Cargo.toml" },
+    { file = "lunar_lite.pyi" },
+    { file = "src/**/*.rs" },
+    { file = "../Cargo.toml" },
+    { file = "../build.rs" },
+    { file = "../src/**/*.rs" },
+    { file = "../data/**/*" },
+]
+
+[tool.uv.sources]
+# The 2.0.7 source distribution on PyPI leaves out the C++ sources, and there is
+# no wheel for macOS on Apple silicon, so build it from the upstream repository.
+sxtwl = { git = "https://github.com/yuangu/sxtwl_cpp", rev = "7598b0601a76cfdaa9266257b1b5690720c1e2ce", subdirectory = "python" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+strict = true
+# The oldest version mypy can target; the package itself supports 3.9.
+python_version = "3.10"
+files = ["lunar_lite.pyi", "tests", "bench"]
+
+[[tool.mypy.overrides]]
+module = ["lunar_python.*", "lunardate.*", "sxtwl.*", "zhdate.*"]
+ignore_missing_imports = true
