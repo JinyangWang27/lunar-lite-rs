@@ -7,7 +7,8 @@
 [![CI](https://github.com/JinyangWang27/lunar-lite-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/JinyangWang27/lunar-lite-rs/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/JinyangWang27/lunar-lite-rs/branch/main/graph/badge.svg)](https://codecov.io/gh/JinyangWang27/lunar-lite-rs)
 [![MSRV](https://img.shields.io/crates/msrv/lunar-lite.svg)](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/Cargo.toml)
-[![Downloads](https://img.shields.io/crates/d/lunar-lite.svg)](https://crates.io/crates/lunar-lite)
+[![Crates.io Downloads](https://img.shields.io/crates/d/lunar-lite.svg?label=crates.io%20downloads)](https://crates.io/crates/lunar-lite)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/lunar-lite.svg?label=pypi%20downloads)](https://pypi.org/project/lunar-lite/)
 [![License](https://img.shields.io/crates/l/lunar-lite.svg)](LICENSE)
 
 A small, fast Rust library for the Chinese lunar calendar (农历): convert dates
