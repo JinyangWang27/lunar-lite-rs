@@ -3,12 +3,13 @@
 **English** | [简体中文](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/README.zh-CN.md)
 
 [![Crates.io Version](https://img.shields.io/crates/v/lunar-lite.svg)](https://crates.io/crates/lunar-lite)
+[![PyPI Version](https://img.shields.io/pypi/v/lunar-lite.svg)](https://pypi.org/project/lunar-lite/)
 [![Docs.rs](https://img.shields.io/docsrs/lunar-lite.svg)](https://docs.rs/lunar-lite)
 [![CI](https://github.com/JinyangWang27/lunar-lite-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/JinyangWang27/lunar-lite-rs/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/JinyangWang27/lunar-lite-rs/branch/main/graph/badge.svg)](https://codecov.io/gh/JinyangWang27/lunar-lite-rs)
 [![MSRV](https://img.shields.io/crates/msrv/lunar-lite.svg)](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/Cargo.toml)
 [![Crates.io Downloads](https://img.shields.io/crates/d/lunar-lite.svg?label=crates.io%20downloads)](https://crates.io/crates/lunar-lite)
-[![PyPI Downloads](https://static.pepy.tech/badge/lunar-lite)](https://pepy.tech/projects/lunar-lite)
+[![PyPI Downloads](https://img.shields.io/pepy/dt/lunar-lite.svg?label=pypi%20downloads)](https://pepy.tech/projects/lunar-lite)
 [![License](https://img.shields.io/crates/l/lunar-lite.svg)](LICENSE)
 
 A small, fast Rust library for the Chinese lunar calendar (农历): convert dates
