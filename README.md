@@ -188,7 +188,11 @@ The full API, with every error case, is on [docs.rs](https://docs.rs/lunar-lite)
 ## Python
 
 The [Python package](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/python/README.md)
-wraps this crate. It accepts `datetime.date` and covers years 1–9999:
+wraps this crate. It accepts `datetime.date` and covers years 1–9999.
+
+```sh
+pip install lunar-lite
+```
 
 ```python
 import datetime

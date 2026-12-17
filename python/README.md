@@ -1,5 +1,8 @@
 # lunar-lite for Python
 
+[![PyPI Version](https://img.shields.io/pypi/v/lunar-lite.svg)](https://pypi.org/project/lunar-lite/)
+[![PyPI Downloads](https://img.shields.io/pepy/dt/lunar-lite.svg?label=pypi%20downloads)](https://pepy.tech/projects/lunar-lite)
+
 Convert between solar dates and the Chinese lunar calendar (农历), and find leap
 months, solar terms (节气), stem-branch (干支) years and the four pillars (四柱 /
 八字). This package wraps the Rust crate
