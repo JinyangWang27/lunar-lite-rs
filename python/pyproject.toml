@@ -12,12 +12,34 @@ license = "MIT"
 # directory of their own because the sdist has the originals at its top level.
 license-files = ["licenses/*"]
 authors = [{ name = "Jinyang Wang", email = "jinyang.wang27@outlook.com" }]
-keywords = ["chinese-calendar", "lunar-calendar", "lunar", "lunisolar", "bazi"]
+keywords = [
+    "chinese-calendar",
+    "lunar-calendar",
+    "lunar",
+    "lunisolar",
+    "calendar",
+    "nongli",
+    "农历",
+    "solar-terms",
+    "jieqi",
+    "节气",
+    "ganzhi",
+    "干支",
+    "four-pillars",
+    "bazi",
+    "八字",
+]
 classifiers = [
     "Intended Audience :: Developers",
     "Natural Language :: Chinese (Simplified)",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
     "Topic :: Software Development :: Libraries",

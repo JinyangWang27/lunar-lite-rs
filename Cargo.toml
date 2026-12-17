@@ -4,7 +4,7 @@ version = "2.2.0"
 authors = ["Jinyang Wang <jinyang.wang27@outlook.com>"]
 edition = "2024"
 rust-version = "1.85"
-description = "A small Rust library for Chinese lunisolar date conversion."
+description = "Small, fast Chinese lunar calendar (农历) library: date conversion, the 24 solar terms (节气), stem-branch (干支) and four pillars (八字)."
 license = "MIT"
 repository = "https://github.com/JinyangWang27/lunar-lite-rs"
 readme = "README.md"
@@ -12,7 +12,7 @@ build = "build.rs"
 keywords = [
     "chinese-calendar",
     "lunar-calendar",
-    "lunar",
+    "solar-terms",
     "lunisolar",
     "calendar",
 ]
