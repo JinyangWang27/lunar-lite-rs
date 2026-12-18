@@ -35,3 +35,6 @@ tmp/
 Cargo.lock
 .codegraph/
 .claude/
+
+# Python
+__pycache__/

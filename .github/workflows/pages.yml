@@ -1,0 +1,52 @@
+name: Pages
+
+# Builds the accuracy pages from docs/ and the committed fixtures; deploys from main.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - docs/**
+      - tests/fixtures/**
+      - data/lunar_table/corrections.txt
+      - LICENSE-THIRD-PARTY.md
+      - tools/historical-fixtures/**
+      - .github/workflows/pages.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run tools/historical-fixtures/pages.py _site
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    # Only main deploys, including manual runs on another branch.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

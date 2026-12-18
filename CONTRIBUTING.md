@@ -43,7 +43,7 @@ regenerate them:
 
 | Fixtures | Command |
 |---|---|
-| `hko_*.csv`, `historical_months.csv` (Hong Kong Observatory, sanmiao) | `uv run tools/historical-fixtures/generate.py <download cache dir>` |
+| `hko_*.csv`, `historical_months.csv` (Hong Kong Observatory, sanmiao), and `tools/historical-fixtures/data/` for the accuracy pages | `uv run tools/historical-fixtures/generate.py <download cache dir>` |
 | `historical_months_differences.txt` (where lunar-lite differs from `historical_months.csv`) | `LUNAR_LITE_REGENERATE_FIXTURES=1 cargo test --test historical_calendar` |
 | `snapshot_*.txt` (lunar-lite's own results, every year) | `LUNAR_LITE_REGENERATE_FIXTURES=1 cargo test --test snapshot` |
 | `four_pillars.json` | see below |
@@ -51,6 +51,16 @@ regenerate them:
 A change to lunar-lite's results shows up as a diff in
 `historical_months_differences.txt` or `snapshot_*.txt`: review it before
 committing.
+
+The [accuracy pages](https://jinyangwang27.github.io/lunar-lite-rs/) are
+Markdown in `docs/`, one [Zensical](https://zensical.org/) project per language
+(`docs/en.toml` with `docs/en/`, `docs/zh.toml` with `docs/zh/`). Numbers and
+tables computed from these files appear as placeholders such as
+`{{ disputed }}`. `uv run tools/historical-fixtures/pages.py <output dir>` fills
+them and builds both languages into the output directory, which must be new or
+empty. It fails if a page uses a value that doesn't exist or a language leaves
+one out. `.github/workflows/pages.yml` redeploys the
+site whenever these files change on `main`.
 
 ### Four-pillar fixtures
 

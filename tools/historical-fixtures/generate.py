@@ -13,11 +13,14 @@ Downloads into CACHE_DIR (reused on later runs) and writes:
   from sanmiao's lunar table, keeping only the months that Yuk Tung Liu's
   ChineseCalendar agrees with (first day and number), plus eight months
   corrected from published errata (see ERRATA).
+- data/regimes.csv and data/disputed.csv, next to this script, for the
+  accuracy pages that pages.py builds.
 
 Liu's data is GPL-3.0, so none of it is written out: it only decides which of
 sanmiao's months are kept. The output is deterministic.
 """
 
+import bisect
 import csv
 import json
 import re
@@ -26,6 +29,7 @@ import urllib.request
 from pathlib import Path
 
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
+SITE_DATA = Path(__file__).resolve().parent / "data"
 
 HKO_URL = "https://www.hko.gov.hk/en/gts/time/calendar/text/files/T{year}e.txt"
 SANMIAO_COMMIT = "656db162fb5766793cb518a1dfacf5524970b171"
@@ -191,11 +195,79 @@ def liu_months(cache: Path) -> dict[int, set[tuple[int, int, bool]]]:
     return months
 
 
+# Other regimes' calendars, from sanmiao's other Chinese streams:
+# (name, cal_stream, first lunar year, last lunar year).
+REGIMES = [
+    ("吴", 2, 222, 280),
+    ("蜀", 3, 221, 263),
+    ("北魏、北齐", 2, 386, 577),
+    ("西魏、北周", 3, 535, 580),
+    # 隋 until the line switches to it in 590.
+    ("隋", 3, 581, 590),
+    ("辽、金", 1, 907, 1233),
+]
+
+
+def label(v: tuple[int, int, bool], day: int = 1) -> str:
+    year, month, leap = v
+    return f"{year}/{'闰' if leap else ''}{month}/{day}"
+
+
+def site_data(
+    streams: dict[int, dict[int, tuple[int, int, bool]]],
+    line: dict[int, tuple[int, int, bool]],
+    disputed: list[int],
+    renumbered: list[int],
+) -> None:
+    """Writes site/data/: the months other regimes start or number differently
+    from the line, and the months where sanmiao and Liu disagree."""
+    starts = sorted(line)
+
+    def on_line(j: int) -> str:
+        start = starts[bisect.bisect_right(starts, j) - 1]
+        return label(line[start], j - start + 1)
+
+    rows = ["# regime,first_day,lunar_year,month,leap,line"]
+    for name, stream, first, last in REGIMES:
+        for j, v in sorted(streams[stream].items()):
+            if first <= v[0] <= last and line.get(j) != v:
+                rows.append(f"{name},{civil(j)},{v[0]},{v[1]},{int(v[2])},{on_line(j)}")
+    head = [
+        "# Months that other regimes' calendars start or number differently from",
+        "# the one line in tests/fixtures/historical_months.csv, from sanmiao's other",
+        "# Chinese streams (MIT, see LICENSE-THIRD-PARTY.md). `line` is the line's",
+        "# lunar date on first_day. Regenerate with tools/historical-fixtures/generate.py.",
+        "#",
+    ]
+    SITE_DATA.mkdir(parents=True, exist_ok=True)
+    (SITE_DATA / "regimes.csv").write_text(
+        "\n".join(head + rows) + "\n", encoding="utf-8"
+    )
+
+    kinds = [(j, "first_day") for j in disputed] + [(j, "number") for j in renumbered]
+    rows = [
+        f"{civil(j)},{line[j][0]},{line[j][1]},{int(line[j][2])},{kind}"
+        for j, kind in sorted(kinds)
+    ]
+    head = [
+        "# Months of the line where sanmiao and Yuk Tung Liu's ChineseCalendar disagree,",
+        "# so tests/fixtures/historical_months.csv leaves them out. kind is first_day",
+        "# (Liu starts no month on sanmiao's first day) or number (Liu numbers the month",
+        "# starting that day differently). The month is sanmiao's; Liu's data (GPL-3.0)",
+        "# is not copied. Regenerate with tools/historical-fixtures/generate.py.",
+        "#",
+        "# first_day,lunar_year,month,leap,kind",
+    ]
+    (SITE_DATA / "disputed.csv").write_text(
+        "\n".join(head + rows) + "\n", encoding="utf-8"
+    )
+
+
 def historical(cache: Path) -> None:
     # Cache files are named by commit, so changing a commit downloads afresh.
     dump = cache / f"lunar_table_dump-{SANMIAO_COMMIT[:7]}.csv"
     fetch(SANMIAO_URL, dump)
-    streams: dict[int, dict[int, tuple[int, int, bool]]] = {1: {}, 3: {}}
+    streams: dict[int, dict[int, tuple[int, int, bool]]] = {1: {}, 2: {}, 3: {}}
     with open(dump, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             s = int(r["cal_stream"])
@@ -236,6 +308,7 @@ def historical(cache: Path) -> None:
     renumbered = [
         j for j in line if lo <= j <= hi and j in liu and not agrees(j, line[j])
     ]
+    site_data(streams, line, disputed, renumbered)
 
     out = [
         "# First days of lunar months, 1 CE to 1911, from sanmiao's lunar table",
