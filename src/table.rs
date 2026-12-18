@@ -314,7 +314,7 @@ mod tests {
             env!("CARGO_MANIFEST_DIR"),
             "/data/lunar_table/lunar_years.txt"
         );
-        if std::env::var_os("LUNAR_LITE_REGENERATE_TABLE").is_some() {
+        if std::env::var("LUNAR_LITE_REGENERATE_TABLE").as_deref() == Ok("1") {
             std::fs::write(path, &expected).unwrap();
             return;
         }

@@ -107,7 +107,7 @@ fn differences_from_the_historical_calendar_are_exactly_the_recorded_ones() {
         env!("CARGO_MANIFEST_DIR"),
         "/tests/fixtures/historical_months_differences.txt"
     );
-    if std::env::var_os("LUNAR_LITE_REGENERATE_FIXTURES").is_some() {
+    if std::env::var("LUNAR_LITE_REGENERATE_FIXTURES").as_deref() == Ok("1") {
         std::fs::write(path, &file).unwrap();
         return;
     }
