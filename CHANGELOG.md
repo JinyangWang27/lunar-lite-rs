@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A test that checks lunar-lite against the official histories: 4,160
+  records of the form 某月某干支朔 from the 本纪 of 23 histories, from 汉书
+  to 清史稿. 3,917 match; each of the other 243 is listed with a reason. See
+  the accuracy page.
+
 ### Changed
 
 - Lunar years 1–1911 follow the historical calendar: the built-in table now
