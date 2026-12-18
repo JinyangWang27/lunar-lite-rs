@@ -28,14 +28,15 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv run tools/historical-fixtures/site.py _site
-      - if: github.event_name != 'pull_request'
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
   deploy:
     name: Deploy
-    if: github.event_name != 'pull_request'
+    # Only main deploys, including manual runs on another branch.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:

@@ -75,6 +75,23 @@ fn months() -> &'static [(i64, i64, LunarDate)] {
     })
 }
 
+/// The snapshot records each month's first day and length; `lunar_to_solar`
+/// must agree on the month's last day too.
+#[test]
+fn last_day_of_every_month_converts_to_first_day_plus_length() {
+    for &(first, days, month) in months() {
+        let last = LunarDate {
+            day: days as u8,
+            ..month
+        };
+        match lunar_to_solar(last) {
+            Ok(day) => assert_eq!(jdn(day), first + days - 1, "{last:?}"),
+            // Only the last months of lunar year 9999 end after solar year 9999.
+            Err(_) => assert_eq!(last.year, 9999, "{last:?}"),
+        }
+    }
+}
+
 #[test]
 fn lunar_years() {
     let mut out = String::from(

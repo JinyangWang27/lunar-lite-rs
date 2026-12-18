@@ -93,15 +93,12 @@ def build(t: dict, lite: LunarLite) -> str:
         if text.startswith("#"):
             continue
         fields, ours = text.split("  lunar-lite: ")
-        date, year, month, leap = fields.split(",")
-        day = int(ours.rsplit("/", 1)[1])
-        kind = (
-            t["numbered_differently"]
-            if day == 1
-            else t["a_day_early"]
-            if day == 2
-            else t["a_day_late"]
-        )
+        date, year, month, leap, kind = fields.split(",")
+        kind = {
+            "early": t["a_day_early"],
+            "late": t["a_day_late"],
+            "label": t["numbered_differently"],
+        }[kind]
         diffs.append(
             (int(year), date, label((int(year), int(month), leap == "1")), ours, kind)
         )
