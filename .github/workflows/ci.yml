@@ -55,6 +55,23 @@ jobs:
       - run: cargo test --no-default-features
       - run: cargo test --no-default-features --features serde
 
+  histories:
+    name: Official histories
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # Extracts the records from the pinned Hugging Face dataset into target/,
+      # fails if the committed exception list is out of date, then checks every
+      # record against lunar-lite.
+      - run: uv run tools/histories-shuo/generate.py "$RUNNER_TEMP/histories-cache"
+      - run: git diff --exit-code tests/fixtures/histories_shuo_exceptions.csv
+      - run: cargo test --test histories_shuo
+        env:
+          HISTORIES_SHUO_REQUIRED: "1"
+
   msrv:
     name: Minimum Rust (1.85)
     runs-on: ubuntu-latest

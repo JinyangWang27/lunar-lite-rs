@@ -14,6 +14,15 @@ lunar table of the MIT-licensed project
 [`PotatoSinology/sanmiao`](https://github.com/PotatoSinology/sanmiao). It is not
 part of the published crate.
 
+The test fixture `tests/fixtures/histories_shuo_exceptions.csv`, and the
+records that `tests/histories_shuo.rs` checks, are drawn from the text of the
+official histories in the Hugging Face dataset
+[`JinyangWang27/chinese-official-histories`](https://huggingface.co/datasets/JinyangWang27/chinese-official-histories)
+(CC BY 4.0, revision 8ef7898), the parquet version of
+[`JinyangWang27/26-histories`](https://github.com/JinyangWang27/26-histories)
+(MIT), with era names from sanmiao's era table. They are not part of the published
+crate.
+
 The upstream MIT license notices are reproduced below as required.
 
 ## 6tail/tyme4rs
