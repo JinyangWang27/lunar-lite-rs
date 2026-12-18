@@ -57,8 +57,9 @@ Markdown in `docs/`, one [Zensical](https://zensical.org/) project per language
 (`docs/en.toml` with `docs/en/`, `docs/zh.toml` with `docs/zh/`). Numbers and
 tables computed from these files appear as placeholders such as
 `{{ disputed }}`. `uv run tools/historical-fixtures/pages.py <output dir>` fills
-them and builds both languages; it fails if a page uses a value that doesn't
-exist or a language leaves one out. `.github/workflows/pages.yml` redeploys the
+them and builds both languages into the output directory, which must be new or
+empty. It fails if a page uses a value that doesn't exist or a language leaves
+one out. `.github/workflows/pages.yml` redeploys the
 site whenever these files change on `main`.
 
 ### Four-pillar fixtures

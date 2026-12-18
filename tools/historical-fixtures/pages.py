@@ -128,15 +128,22 @@ def values(words: dict[str, str], lite: LunarLite) -> dict[str, str]:
             date, year, month, leap, kind = fields.split(",")
             v_ = label((int(year), int(month), leap == "1"))
             diffs.append((int(year), date, v_, ours, kind))
-    # Self-check: the differences listed must be exactly the checked months
-    # where lunar-lite's answer, from the snapshots, differs from the calendar.
-    found = {d[1]: d[3] for d in diffs}
-    expected = {}
+    # Self-check: the differences listed must be exactly the rows that
+    # tests/historical_calendar.rs would write from the snapshots.
+    expected = set()
     for (date, year, month, leap), _ in checked:
-        ours = lite.on(parse_date(date))
-        if ours != label((int(year), int(month), leap == "1")):
-            expected[date] = ours
-    assert expected == found, set(expected.items()) ^ set(found.items())
+        j, theirs = parse_date(date), label((int(year), int(month), leap == "1"))
+        ours = lite.on(j)
+        if ours != theirs:
+            month_of = theirs.removesuffix("/1") + "/"  # e.g. `23/闰11/`
+            if ours == month_of + "2":
+                kind = "early"
+            elif lite.on(j + 1) == month_of + "1":
+                kind = "late"
+            else:
+                kind = "label"
+            expected.add((int(year), date, theirs, ours, kind))
+    assert expected == set(diffs), expected ^ set(diffs)
     for key, (first, last) in PERIODS.items():
         mine = [d for d in diffs if first <= d[0] <= last]
         v[f"checked:{key}"] = (
@@ -236,6 +243,9 @@ def main() -> None:
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     out = Path(sys.argv[1]).resolve()
+    # Building into old output would leave removed pages reachable.
+    if out.exists() and any(out.iterdir()):
+        sys.exit(f"{out} is not empty: remove it or choose another directory")
     lite = LunarLite()
     with tempfile.TemporaryDirectory() as work:
         project = Path(work) / "docs"
