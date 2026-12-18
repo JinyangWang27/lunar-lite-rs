@@ -39,9 +39,14 @@ fn solar_to_lunar_beyond_table(date: SolarDate) -> Result<LunarDate, LunarError>
         offset += month.day_count()? as i32;
     }
     // Under 新朝's 建丑 calendar (9-23 CE) lunar months run ahead of the solar
-    // month numbers, so the date can also fall after the month ends.
-    while offset >= month.day_count()? as i32 {
-        offset -= month.day_count()? as i32;
+    // month numbers, so the date can also fall after the month ends. No month
+    // is shorter than 29 days, so most dates skip the length calculation.
+    while offset >= 29 {
+        let days = month.day_count()? as i32;
+        if offset < days {
+            break;
+        }
+        offset -= days;
         month = month.next(1)?;
     }
 

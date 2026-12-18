@@ -153,12 +153,14 @@ def hko(cache: Path) -> None:
     (FIXTURES / "hko_solar_terms.csv").write_text(
         source.format(what="Solar-term dates")
         + "# year,term,month,day  (term: lunar_lite::SolarTerm index, 0 = 小寒 ... 23 = 冬至)\n"
-        + "\n".join(terms) + "\n"
+        + "\n".join(terms) + "\n",
+        encoding="utf-8",
     )  # fmt: skip
     (FIXTURES / "hko_lunar_months.csv").write_text(
         source.format(what="First days of lunar months")
         + "# first_day,lunar_year,month,leap\n"
-        + "\n".join(months) + "\n"
+        + "\n".join(months) + "\n",
+        encoding="utf-8",
     )  # fmt: skip
 
 
