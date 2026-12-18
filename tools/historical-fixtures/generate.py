@@ -106,6 +106,7 @@ def parse_date(text: str) -> int:
 
 
 assert jdn(2000, 1, 1) == 2451545 and jdn(1582, 10, 4) + 1 == jdn(1582, 10, 15)
+assert jdn(-1, 12, 31) + 1 == jdn(0, 1, 1) and jdn(0, 12, 31) + 1 == jdn(1, 1, 1)
 assert all(parse_date(civil(j)) == j for j in range(jdn(1, 1, 1), 2500000, 997))
 
 
@@ -173,8 +174,9 @@ def liu_month_starts(cache: Path) -> set[int]:
     assert table, "calendarData.js layout changed"
     for row in json.loads(table.group(1)):
         year = row[0]
-        if 1 <= year <= 1912:
-            base = jdn(year - 1, 12, 31) if year > 1 else jdn(1, 1, 1) - 1
+        # Lunar year 0's last months fall in 1 CE.
+        if 0 <= year <= 1912:
+            base = jdn(year - 1, 12, 31)
             starts.update(base + offset for offset in row[1:13])
             if row[14]:
                 starts.add(base + row[13])
