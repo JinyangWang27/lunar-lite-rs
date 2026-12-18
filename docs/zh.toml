@@ -12,6 +12,7 @@ copyright = "历史数据及其许可（含 sanmiao 的 MIT 许可声明）：<a
 nav = [
   { "首页" = "index.md" },
   { "快速开始" = "quickstart.md" },
+  { "概念" = "concepts.md" },
   { "性能与体积" = "performance.md" },
   { "准确性" = [
     { "概要" = "accuracy/index.md" },

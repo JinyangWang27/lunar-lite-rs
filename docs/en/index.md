@@ -45,7 +45,7 @@ dates in both directions, leap months, solar terms and the four pillars.
     ---
 
     Stem-branch (干支) years, the 时辰 for a clock time, and the four pillars
-    (四柱 / 八字) of a moment.
+    (四柱 / 八字) of a moment. [How the calendar works](concepts.md).
 
 -   :lucide-badge-check: **[Checked against published calendars](accuracy/index.md)**
 

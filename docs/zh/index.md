@@ -42,7 +42,7 @@ hide: [navigation, toc]
 
     ---
 
-    干支纪年、钟点对应的时辰，以及任意时刻的四柱（八字）。
+    干支纪年、钟点对应的时辰，以及任意时刻的四柱（八字）。[农历的原理](concepts.md)。
 
 -   :lucide-badge-check: **[对照公开历书核对](accuracy/index.md)**
 
