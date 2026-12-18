@@ -43,7 +43,7 @@ regenerate them:
 
 | Fixtures | Command |
 |---|---|
-| `hko_*.csv`, `historical_months.csv` (Hong Kong Observatory, sanmiao) | `uv run tools/historical-fixtures/generate.py <download cache dir>` |
+| `hko_*.csv`, `historical_months.csv` (Hong Kong Observatory, sanmiao), and `tools/historical-fixtures/data/` for the accuracy pages | `uv run tools/historical-fixtures/generate.py <download cache dir>` |
 | `historical_months_differences.txt` (where lunar-lite differs from `historical_months.csv`) | `LUNAR_LITE_REGENERATE_FIXTURES=1 cargo test --test historical_calendar` |
 | `snapshot_*.txt` (lunar-lite's own results, every year) | `LUNAR_LITE_REGENERATE_FIXTURES=1 cargo test --test snapshot` |
 | `four_pillars.json` | see below |
@@ -51,6 +51,10 @@ regenerate them:
 A change to lunar-lite's results shows up as a diff in
 `historical_months_differences.txt` or `snapshot_*.txt`: review it before
 committing.
+
+The [accuracy pages](https://jinyangwang27.github.io/lunar-lite-rs/) are built
+from these files by `uv run tools/historical-fixtures/site.py <output dir>`, and
+redeployed by `.github/workflows/pages.yml` whenever they change on `main`.
 
 ### Four-pillar fixtures
 

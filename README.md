@@ -216,6 +216,10 @@ solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正�
 
 ## Accuracy and range
 
+The [accuracy pages](https://jinyangwang27.github.io/lunar-lite-rs/) list every
+month where lunar-lite differs from a published calendar, with the likely
+reason, and where the sources and the calendars of rival regimes disagree.
+
 | Period | Where results come from |
 |---|---|
 | 1901–2100 | Compared day by day with the Hong Kong Observatory's tables. One month differs: the new moon of September 2057 falls very close to midnight, and published calendars disagree about it. |
