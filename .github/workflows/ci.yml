@@ -61,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # rust-toolchain.toml selects stable, so name the toolchain explicitly.
-      # Library only: the tyme4rs dev-dependency needs a newer Rust.
+      # Library only.
       - run: rustup toolchain install 1.85 --profile minimal
       - run: cargo +1.85 check --lib
       - run: cargo +1.85 check --lib --all-features

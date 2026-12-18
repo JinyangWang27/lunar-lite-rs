@@ -1,50 +1,78 @@
-//! Chinese names, checked against tyme4rs 1.5.0's text output.
+//! Chinese names, checked against tables written out independently of the
+//! crate (the same names tyme4rs 1.5.0 uses).
 
 mod common;
 
-use common::date_differs_from_tyme;
-use lunar_lite::{LunarDate, StemBranch, solar_to_lunar};
-use tyme4rs::tyme::lunar::LunarDay;
-use tyme4rs::tyme::sixtycycle::SixtyCycle;
-use tyme4rs::tyme::solar::SolarDay;
-use tyme4rs::tyme::{Culture, Tyme};
+use lunar_lite::{LunarDate, SolarDate, StemBranch, lunar_year_stem_branch, solar_to_lunar};
+
+const STEMS: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+const BRANCHES: [&str; 12] = [
+    "子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥",
+];
+const MONTHS: [&str; 12] = [
+    "正月",
+    "二月",
+    "三月",
+    "四月",
+    "五月",
+    "六月",
+    "七月",
+    "八月",
+    "九月",
+    "十月",
+    "十一月",
+    "十二月",
+];
+const DAYS: [&str; 30] = [
+    "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十", "十一", "十二",
+    "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "廿一", "廿二", "廿三", "廿四",
+    "廿五", "廿六", "廿七", "廿八", "廿九", "三十",
+];
+
+fn sexagenary(index: usize) -> String {
+    format!("{}{}", STEMS[index % 10], BRANCHES[index % 12])
+}
 
 #[test]
-fn full_dates_match_tyme_text() {
-    // Lunar years 1901..=2100. Dates in historically corrected months differ
-    // from tyme by design and are skipped.
-    let mut day = SolarDay::from_ymd(1901, 2, 19);
-    let end = SolarDay::from_ymd(2101, 1, 28);
-    while day.get_julian_day().get_day() <= end.get_julian_day().get_day() {
-        let solar = lunar_lite::SolarDate {
-            year: day.get_year() as i32,
-            month: day.get_month() as u8,
-            day: day.get_day() as u8,
-        };
+fn full_dates_match_the_name_tables() {
+    // Every day of lunar years 1901..=2100.
+    let first = SolarDate {
+        year: 1901,
+        month: 2,
+        day: 19,
+    };
+    let last = SolarDate {
+        year: 2101,
+        month: 1,
+        day: 28,
+    };
+    for solar in common::days(first, last) {
         let lunar = solar_to_lunar(solar).unwrap();
-        if !date_differs_from_tyme(lunar) {
-            let tyme: LunarDay = day.get_lunar_day();
-            assert_eq!(
-                format!("农历{}", lunar.to_chinese_string()),
-                tyme.to_string(),
-                "{solar:?}"
-            );
-            assert_eq!(lunar.chinese_day_name(), tyme.get_name());
-            assert_eq!(
-                lunar.chinese_month_name(),
-                tyme.get_lunar_month().get_name()
-            );
-        }
-        day = day.next(1);
+        let month = format!(
+            "{}{}",
+            if lunar.is_leap_month { "闰" } else { "" },
+            MONTHS[lunar.month as usize - 1]
+        );
+        let day = DAYS[lunar.day as usize - 1];
+        // 1984 was 甲子.
+        let year = sexagenary((lunar.year - 1984).rem_euclid(60) as usize);
+        assert_eq!(lunar_year_stem_branch(lunar.year).to_string(), year);
+        assert_eq!(
+            lunar.to_chinese_string(),
+            format!("{year}年{month}{day}"),
+            "{solar:?}"
+        );
+        assert_eq!(lunar.chinese_day_name(), day);
+        assert_eq!(lunar.chinese_month_name(), month);
     }
 }
 
 #[test]
-fn stem_branch_display_matches_tyme_sixty_cycle() {
+fn stem_branch_display_matches_the_sixty_cycle() {
     for index in 0..60 {
         assert_eq!(
             StemBranch::from_cycle_index(index).to_string(),
-            SixtyCycle::from_index(index as isize).get_name()
+            sexagenary(index)
         );
     }
 }

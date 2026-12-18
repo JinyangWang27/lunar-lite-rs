@@ -219,17 +219,18 @@ solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正�
 | Period | Where results come from |
 |---|---|
 | 1901–2100 | Compared day by day with the Hong Kong Observatory's tables. One month differs: the new moon of September 2057 falls very close to midnight, and published calendars disagree about it. |
-| Rest of 1850–2150 | The same table, generated from the astronomical model. Not checked against a published calendar. Eight months between 1856 and 1896 differ by one day from lunar-lite 0.1–1.0, and we have no independent source to settle them. |
+| Rest of 1850–2150 | The same table, generated from the astronomical model. For 1850–1900 it matches the historical calendar below except in eight months between 1856 and 1896, which start a day off. |
 | Solar terms, 1901–2100 | Compared with the Hong Kong Observatory's tables: 4,794 of the 4,800 dates match. The other six terms fall within 15 minutes of midnight, where the Observatory's ephemeris puts them on the neighbouring day. tyme4rs's calendar day differs from the Observatory in nine. |
+| 1–1911, historical calendar | Compared month by month with [sanmiao](https://github.com/PotatoSinology/sanmiao)'s tables, where [Yuk Tung Liu's](https://ytliu0.github.io/ChineseCalendar/) agree: 23,486 months. lunar-lite gives a different first day or month number in 2,044. Most of them, 1,641, are Tang to Song months (619–1280) that it starts a day early, because the model doesn't apply 进朔. The months are listed in [`historical_months_differences.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/tests/fixtures/historical_months_differences.txt). |
 | Other years, 1–9999 | The astronomical model, computed on the fly. The further from today, the more it is an extrapolation and the less it is a historical record. |
 
-The model follows [`tyme4rs`](https://github.com/6tail/tyme4rs). lunar-lite
-differs from it on purpose in eleven months between 1906 and 1957, where the
+The model is adapted from [`tyme4rs`](https://github.com/6tail/tyme4rs).
+Where a published calendar shows the model is wrong, lunar-lite follows the
+calendar: so far in eleven months between 1906 and 1957, where the
 Observatory's tables disagree with the model by one day. For example, the 1954
 Spring Festival was on 3 February, not 4 February. The months and their sources
 are in
-[`corrections.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/data/lunar_table/corrections.txt),
-and the tests check that there are no other differences.
+[`corrections.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/data/lunar_table/corrections.txt).
 
 ## Performance
 

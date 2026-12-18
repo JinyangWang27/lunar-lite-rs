@@ -1,16 +1,16 @@
 #![cfg(feature = "astronomical")]
 
 //! The 24-solar-term API, checked against the Hong Kong Observatory's
-//! published dates and against tyme4rs 1.5.0's exact times.
+//! published dates. `snapshot.rs` pins the exact times.
+
+mod common;
 
 use std::collections::HashMap;
 
 use lunar_lite::{
-    LunarError, SolarDate, SolarTerm, SolarTermDateTime, current_solar_term, li_chun_datetime,
-    solar_term_datetime, solar_term_on,
+    LunarError, SolarDate, SolarTerm, current_solar_term, li_chun_datetime, solar_term_datetime,
+    solar_term_on,
 };
-use tyme4rs::tyme::Tyme;
-use tyme4rs::tyme::solar::SolarDay;
 
 /// Terms whose exact time lies within minutes of midnight, where the
 /// Observatory's ephemeris puts the term on the neighbouring day.
@@ -38,38 +38,6 @@ fn hko_terms() -> HashMap<(i32, SolarTerm), SolarDate> {
             ((v[0], term), date(v[0], v[2] as u8, v[3] as u8))
         })
         .collect()
-}
-
-fn tyme_term_datetime(year: i32, term: SolarTerm) -> SolarTermDateTime {
-    // tyme counts from the previous year's 冬至 (index 0); 小寒 is index 1.
-    let time =
-        tyme4rs::tyme::solar::SolarTerm::from_index(year as isize, term.index() as isize + 1)
-            .get_julian_day()
-            .get_solar_time();
-    SolarTermDateTime {
-        date: date(
-            time.get_year() as i32,
-            time.get_month() as u8,
-            time.get_day() as u8,
-        ),
-        hour: time.get_hour() as u8,
-        minute: time.get_minute() as u8,
-        second: time.get_second() as u8,
-    }
-}
-
-#[test]
-fn every_term_matches_tyme_exact_time_to_the_second() {
-    for year in (1..=9999).step_by(37).chain(1850..=2150).chain([9999]) {
-        for term in SolarTerm::ALL {
-            assert_eq!(
-                solar_term_datetime(year, term).unwrap(),
-                tyme_term_datetime(year, term),
-                "{year} {}",
-                term.chinese_name()
-            );
-        }
-    }
 }
 
 #[test]
@@ -110,15 +78,8 @@ fn every_day_from_1901_to_2100_matches_hong_kong_observatory() {
         })
         .collect();
 
-    let mut day = SolarDay::from_ymd(1901, 1, 1);
-    let end = SolarDay::from_ymd(2100, 12, 31);
     let mut in_effect = None;
-    while day.get_julian_day().get_day() <= end.get_julian_day().get_day() {
-        let solar = date(
-            day.get_year() as i32,
-            day.get_month() as u8,
-            day.get_day() as u8,
-        );
+    for solar in common::days(date(1901, 1, 1), date(2100, 12, 31)) {
         let (term, starts) = current_solar_term(solar).unwrap();
         if !skipped.contains(&solar) {
             assert_eq!(
@@ -136,7 +97,6 @@ fn every_day_from_1901_to_2100_matches_hong_kong_observatory() {
             }
         }
         assert!(starts.date <= solar);
-        day = day.next(1);
     }
 }
 

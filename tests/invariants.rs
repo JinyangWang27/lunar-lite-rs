@@ -2,10 +2,9 @@
 
 //! Self-standing invariant tests.
 //!
-//! Unlike the `tyme_compatibility` / `tyme_oracle_compatibility` suites, these
-//! tests assert properties that must hold for `lunar-lite` on its own terms —
-//! round-trip identity, calendar-shape bounds, boundary monotonicity, and the
-//! documented late-子时 rule. They don't depend on tyme4rs's answers.
+//! These tests assert properties that must hold for `lunar-lite` on its own
+//! terms — round-trip identity, calendar-shape bounds, boundary monotonicity,
+//! and the documented late-子时 rule.
 
 use lunar_lite::{
     EarthlyBranch, LunarDate, SolarDate, StemBranch, four_pillars_from_solar_date, leap_month,

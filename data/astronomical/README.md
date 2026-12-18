@@ -34,7 +34,7 @@ correction strings use a compact encoding that `build.rs` expands (`decode`).
 ## Changing this data
 
 Do not regenerate or edit these files silently. The values are calibrated; any
-change must be validated against the existing tyme-compatibility and conversion
+change must be validated against the published-calendar and snapshot tests in
 tests before being committed.
 
 ## Provenance and licensing

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `solar_to_lunar` no longer returns days that don't exist, such as the 31st
+  of a month, for 100 dates in 10–21 CE, when 新朝's calendar started the year
+  a month early.
+
+### Changed
+
+- The tests no longer compare with tyme4rs: being right matters more than
+  matching it. They check the first day of every lunar month against the Hong
+  Kong Observatory (1901–2100) and against the historical calendar in sanmiao's
+  tables (1–1911); the README's accuracy table gives the results. Snapshots of
+  lunar-lite's own results for every year catch any other change.
+
 ## [2.2.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.1.0...v2.2.0) - 2026-12-14
 
 ### Added

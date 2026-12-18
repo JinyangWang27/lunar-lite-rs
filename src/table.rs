@@ -216,19 +216,23 @@ mod tests {
         use std::fmt::Write as _;
 
         let mut corrections = BTreeMap::new();
+        let days = |date: &str| {
+            let d: Vec<i32> = date.split('-').map(|x| x.parse().unwrap()).collect();
+            days_from_civil(d[0], d[1] as u8, d[2] as u8)
+        };
         for line in include_str!("../data/lunar_table/corrections.txt").lines() {
-            let line = line.split('#').next().unwrap().trim();
-            if line.is_empty() {
+            let (line, model) = line.split_once('#').unwrap_or((line, ""));
+            if line.trim().is_empty() {
                 continue;
             }
             let f: Vec<&str> = line.split_whitespace().collect();
-            let d: Vec<i32> = f[3].split('-').map(|x| x.parse().unwrap()).collect();
             let key = (
                 f[0].parse::<i32>().unwrap(),
                 f[1].parse::<u8>().unwrap(),
                 f[2] == "1",
             );
-            corrections.insert(key, days_from_civil(d[0], d[1] as u8, d[2] as u8));
+            // The comment records what the astronomical backend said.
+            corrections.insert(key, (days(f[3]), days(model.trim())));
         }
 
         // Month starts in calendar order for lunar years 1850..=2151.
@@ -247,7 +251,11 @@ mod tests {
                         .first_solar_date()
                         .unwrap();
                     let mut start = days_from_civil(first.year, first.month, first.day);
-                    if let Some(&fixed) = corrections.get(&(year, month, is_leap)) {
+                    if let Some(&(fixed, model)) = corrections.get(&(year, month, is_leap)) {
+                        assert_eq!(
+                            start, model,
+                            "corrections.txt records the backend's date for {year}-{month}"
+                        );
                         assert_eq!(
                             (fixed - start).abs(),
                             1,
