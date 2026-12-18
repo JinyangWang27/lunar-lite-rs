@@ -2,16 +2,14 @@
 
 //! Self-standing invariant tests.
 //!
-//! Unlike the `tyme_compatibility` / `tyme_oracle_compatibility` suites, these
-//! tests assert properties that must hold for `lunar-lite` on its own terms —
-//! round-trip identity, calendar-shape bounds, boundary monotonicity, and the
-//! documented late-子时 rule. They stay meaningful even if the `tyme4rs`
-//! dev-dependency is bumped or removed.
+//! These tests assert properties that must hold for `lunar-lite` on its own
+//! terms — round-trip identity, calendar-shape bounds, boundary monotonicity,
+//! and the documented late-子时 rule.
 
 use lunar_lite::{
     EarthlyBranch, LunarDate, SolarDate, StemBranch, four_pillars_from_solar_date, leap_month,
     li_chun_datetime, lunar_month_days, lunar_to_solar, lunar_year_stem_branch,
-    normalize_lunar_date, solar_to_lunar,
+    normalize_lunar_date, solar_to_lunar, validate_lunar_date,
 };
 
 fn solar(year: i32, month: u8, day: u8) -> SolarDate {
@@ -41,6 +39,26 @@ fn solar_round_trip_holds_across_range() {
             let l = solar_to_lunar(s).unwrap_or_else(|e| panic!("solar_to_lunar {s:?}: {e:?}"));
             let back = lunar_to_solar(l).unwrap_or_else(|e| panic!("lunar_to_solar {l:?}: {e:?}"));
             assert_eq!(back, s, "solar round trip failed for {s:?} (via {l:?})");
+        }
+    }
+}
+
+/// `solar_to_lunar` returns a lunar date that exists for every day of solar
+/// years 1..=40. This covers 新朝's 建丑 calendar (9-23 CE), whose months run
+/// ahead of the solar month numbers.
+#[test]
+fn early_solar_days_convert_to_existing_lunar_dates() {
+    for year in 1..=40 {
+        for month in 1..=12u8 {
+            for day in 1..=31u8 {
+                let Ok(l) = solar_to_lunar(solar(year, month, day)) else {
+                    continue;
+                };
+                assert!(
+                    validate_lunar_date(l).is_ok(),
+                    "{year}-{month}-{day} -> {l:?}"
+                );
+            }
         }
     }
 }

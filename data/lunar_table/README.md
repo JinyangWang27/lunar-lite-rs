@@ -31,6 +31,7 @@ cargo test   # rebuild with the new data and verify
 
 Only add a row when an independent, published calendar supports it. Name the
 source in the file header or the row's comment, and record the date the
-astronomical backend produced. `tests/historical_corrections.rs` checks that
-every row is exactly one day away from tyme4rs. The tyme4rs oracle tests
-exclude the corrected month and the month before it.
+astronomical backend produced in the row's comment. The table test
+(`table::tests`) checks that the backend gives that date and that it is exactly
+one day away; `tests/historical_corrections.rs` checks that lunar-lite gives the
+corrected date.

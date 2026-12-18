@@ -36,7 +36,23 @@ test commands. To run ruff and mypy on each commit, install the hooks with
 
 A correction needs an independent, published calendar that supports it.
 
-## Four-pillar fixtures
+## Test fixtures
+
+Each file in `tests/fixtures/` says in its header where it comes from. To
+regenerate them:
+
+| Fixtures | Command |
+|---|---|
+| `hko_*.csv`, `historical_months.csv` (Hong Kong Observatory, sanmiao) | `uv run tools/historical-fixtures/generate.py <download cache dir>` |
+| `historical_months_differences.txt` (where lunar-lite differs from `historical_months.csv`) | `LUNAR_LITE_REGENERATE_FIXTURES=1 cargo test --test historical_calendar` |
+| `snapshot_*.txt` (lunar-lite's own results, every year) | `LUNAR_LITE_REGENERATE_FIXTURES=1 cargo test --test snapshot` |
+| `four_pillars.json` | see below |
+
+A change to lunar-lite's results shows up as a diff in
+`historical_months_differences.txt` or `snapshot_*.txt`: review it before
+committing.
+
+### Four-pillar fixtures
 
 `tests/fixtures/four_pillars.json` is generated with the TypeScript
 [`lunar-lite`](https://github.com/SylarLong/lunar-lite). Only regenerating it

@@ -59,7 +59,8 @@
 //! The underlying ΔT and calibration tables are most accurate near the
 //! modern era and extrapolate for years far from it; extreme-year output
 //! should be read as "what the tyme-compatible model computes," not as
-//! ground truth.
+//! ground truth. Before 1912 the model differs from the historical calendar in
+//! about 2,000 months; the README's accuracy section has the details.
 //!
 //! Without the `astronomical` feature (`default-features = false`), every
 //! conversion and lunar-month API covers lunar years `1850..=2150` (solar dates
