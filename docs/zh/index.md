@@ -18,8 +18,8 @@ hide: [navigation, toc]
 
 [<strong>7.4 ns</strong><span>一次公历转农历，1850–2150 年</span>](performance.md)
 [<strong>0.19 µs</strong><span>同样的转换，从 Python 调用</span>](performance.md)
-[<strong>2.4 KB</strong><span>原生程序增加的体积，只用查表</span>](performance.md)
-[<strong>17 KB</strong><span>WebAssembly 增加的体积，只用查表</span>](performance.md)
+[<strong>9.9 KB</strong><span>原生程序增加的体积，只用查表</span>](performance.md)
+[<strong>25 KB</strong><span>WebAssembly 增加的体积，只用查表</span>](performance.md)
 
 </div>
 
@@ -30,7 +30,7 @@ hide: [navigation, toc]
     ---
 
     公元 1 至 9999 年的任意一天都能转成农历，也能转回公历，闰月也在内；1582-10-15
-    以前用儒略历。1850 至 2150 年之间，一次转换只需几纳秒。
+    以前用儒略历。公元 1 至 2150 年之间，一次转换只需几纳秒。
 
 -   :lucide-sun: **[节气](https://docs.rs/lunar-lite/latest/lunar_lite/enum.SolarTerm.html)**
 

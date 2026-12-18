@@ -12,7 +12,7 @@ sanmiao still has these errors of 张培瑜's tables; the checked months use the
 
 ## Months the sources disagree on
 
-In {{ disputed }} months sanmiao and Liu disagree, on the first day or on the month's number, so they are not checked. lunar-lite agrees with sanmiao in {{ disputed_agree }} of them. Both kinds are reported to sanmiao in [issue #4](https://github.com/PotatoSinology/sanmiao/issues/4); lunar-lite keeps its answer until one side is shown to be right.
+In {{ disputed }} months sanmiao and Liu disagree, on the first day or on the month's number, so they are not checked. lunar-lite agrees with sanmiao in {{ disputed_agree }} of them. Both kinds are reported to sanmiao in [issue #4](https://github.com/PotatoSinology/sanmiao/issues/4); lunar-lite keeps the answer its astronomical model gave (version 2.2) until one side is shown to be right.
 
 ??? note "The {{ disputed }} months"
 

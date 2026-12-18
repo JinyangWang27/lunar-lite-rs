@@ -18,8 +18,8 @@ dates in both directions, leap months, solar terms and the four pillars.
 
 [<strong>7.4 ns</strong><span>per conversion, 1850–2150</span>](performance.md)
 [<strong>0.19 µs</strong><span>per conversion, from Python</span>](performance.md)
-[<strong>2.4 KB</strong><span>added to a native binary, table-only</span>](performance.md)
-[<strong>17 KB</strong><span>added to WebAssembly, table-only</span>](performance.md)
+[<strong>9.9 KB</strong><span>added to a native binary, table-only</span>](performance.md)
+[<strong>25 KB</strong><span>added to WebAssembly, table-only</span>](performance.md)
 
 </div>
 
@@ -30,7 +30,7 @@ dates in both directions, leap months, solar terms and the four pillars.
     ---
 
     Convert any day from 1 to 9999 to its lunar date and back, leap months
-    included; dates before 1582-10-15 are Julian. Between 1850 and 2150 a
+    included; dates before 1582-10-15 are Julian. Between 1 CE and 2150 a
     conversion takes a few nanoseconds.
 
 -   :lucide-sun: **[Solar terms](https://docs.rs/lunar-lite/latest/lunar_lite/enum.SolarTerm.html)**
