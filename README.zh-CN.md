@@ -182,7 +182,7 @@ solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正�
 
 ## 准确性与范围
 
-[准确性页面](https://jinyangwang27.github.io/lunar-lite-rs/)（英文）列出 lunar-lite 与公开历书不一致的每一个月及其可能原因，以及各来源之间、各政权历法之间的分歧。
+[准确性页面](https://jinyangwang27.github.io/lunar-lite-rs/zh/)列出 lunar-lite 与公开历书不一致的每一个月及其可能原因，以及各来源之间、各政权历法之间的分歧。
 
 | 时期 | 结果从哪里来 |
 |---|---|
