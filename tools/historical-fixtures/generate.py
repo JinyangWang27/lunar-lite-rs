@@ -165,7 +165,7 @@ def hko(cache: Path) -> None:
 
 
 def liu_month_starts(cache: Path) -> set[int]:
-    text = fetch(LIU_URL, cache / "calendarData.js")
+    text = fetch(LIU_URL, cache / f"calendarData-{LIU_COMMIT[:7]}.js")
     body = text[: text.index("function solarTermMoonPhase_ystart")]
     starts = set()
     # [year, 12 month starts as day of year, leap month start, leap month, year length]
@@ -182,9 +182,11 @@ def liu_month_starts(cache: Path) -> set[int]:
 
 
 def historical(cache: Path) -> None:
-    fetch(SANMIAO_URL, cache / "lunar_table_dump.csv")
+    # Cache files are named by commit, so changing a commit downloads afresh.
+    dump = cache / f"lunar_table_dump-{SANMIAO_COMMIT[:7]}.csv"
+    fetch(SANMIAO_URL, dump)
     streams: dict[int, dict[int, tuple[int, int, bool]]] = {1: {}, 3: {}}
-    with open(cache / "lunar_table_dump.csv", newline="", encoding="utf-8") as f:
+    with open(dump, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             s = int(r["cal_stream"])
             if s in streams:
