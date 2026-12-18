@@ -1,3 +1,6 @@
+# /// script
+# requires-python = ">=3.11"
+# ///
 """Writes data/lunar_table/historical_years.txt, lunar-lite's table for lunar
 years 1..=1911.
 
@@ -46,7 +49,7 @@ def lunar_lite_2_2_months() -> list[tuple[int, int, Label]]:
     """(first day, days, label) of lunar-lite 2.2.0's months, sorted."""
     text = subprocess.run(
         ["git", "show", f"{SNAPSHOT}:tests/fixtures/snapshot_lunar_years.txt"],
-        cwd=ROOT, check=True, capture_output=True, text=True,
+        cwd=ROOT, check=True, capture_output=True, encoding="utf-8",
     ).stdout  # fmt: skip
     months = []
     for line in text.splitlines():
@@ -99,10 +102,12 @@ def main() -> None:
         return month
 
     first = {}  # first day -> [first day, label, renumbered?]
-    for d, y, m, leap in data_rows((FIXTURES / "historical_months.csv").read_text()):
+    for d, y, m, leap in data_rows(
+        (FIXTURES / "historical_months.csv").read_text(encoding="utf-8")
+    ):
         v = (int(y), int(m), leap == "1")
         first[parse_date(d)] = [parse_date(d), v, v[0] in LIU_RENUMBERED]
-    for d, y, *_ in data_rows((SITE_DATA / "disputed.csv").read_text()):
+    for d, y, *_ in data_rows((SITE_DATA / "disputed.csv").read_text(encoding="utf-8")):
         # The month lunar-lite 2.2.0 had about that time.
         j, _, v = lite_month(parse_date(d) + 14)
         assert j not in first, d
