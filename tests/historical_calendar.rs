@@ -44,7 +44,7 @@ fn show(d: LunarDate) -> String {
 #[test]
 fn fixture_is_sorted_and_covers_1_to_1911() {
     let months = historical_months();
-    assert_eq!(months.len(), 23_486);
+    assert_eq!(months.len(), 23_487);
     assert!(months.windows(2).all(|w| jdn(w[0].0) < jdn(w[1].0)));
     assert_eq!(months[0].0.year, 1);
     assert_eq!(months.last().unwrap().0.year, 1911);
@@ -107,7 +107,7 @@ fn differences_from_the_historical_calendar_are_exactly_the_recorded_ones() {
         env!("CARGO_MANIFEST_DIR"),
         "/tests/fixtures/historical_months_differences.txt"
     );
-    if std::env::var_os("LUNAR_LITE_REGENERATE_FIXTURES").is_some() {
+    if std::env::var("LUNAR_LITE_REGENERATE_FIXTURES").as_deref() == Ok("1") {
         std::fs::write(path, &file).unwrap();
         return;
     }

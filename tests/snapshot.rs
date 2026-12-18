@@ -15,7 +15,7 @@ use std::sync::OnceLock;
 
 use common::{from_jdn, jdn};
 use lunar_lite::{
-    LunarDate, SolarDate, SolarTerm, leap_month, lunar_month_days, lunar_to_solar,
+    LunarDate, LunarError, SolarDate, SolarTerm, leap_month, lunar_month_days, lunar_to_solar,
     solar_term_datetime, solar_to_lunar,
 };
 
@@ -23,7 +23,7 @@ use lunar_lite::{
 /// `LUNAR_LITE_REGENERATE_FIXTURES=1`.
 fn check(name: &str, generated: &str) {
     let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
-    if std::env::var_os("LUNAR_LITE_REGENERATE_FIXTURES").is_some() {
+    if std::env::var("LUNAR_LITE_REGENERATE_FIXTURES").as_deref() == Ok("1") {
         std::fs::write(&path, generated).unwrap();
         return;
     }
@@ -81,6 +81,8 @@ fn months() -> &'static [(i64, i64, LunarDate)] {
 /// year 1 are skipped.
 #[test]
 fn every_month_starts_where_its_year_and_lengths_put_it() {
+    // The last day `lunar_to_solar` can return, 9999-12-31.
+    const LAST_SOLAR_DAY: i64 = 5_373_484;
     for year in -1..=9999 {
         let leap = leap_month(year).unwrap();
         let new_year = LunarDate {
@@ -106,10 +108,15 @@ fn every_month_starts_where_its_year_and_lengths_put_it() {
                         day,
                         is_leap_month,
                     };
-                    match lunar_to_solar(date) {
-                        Ok(solar) => assert_eq!(jdn(solar), start + day as i64 - 1, "{date:?}"),
-                        // Only the last months of lunar year 9999 end after solar year 9999.
-                        Err(_) => assert_eq!(year, 9999, "{date:?}"),
+                    let expected = start + day as i64 - 1;
+                    let result = lunar_to_solar(date);
+                    if expected <= LAST_SOLAR_DAY {
+                        assert_eq!(result.map(jdn), Ok(expected), "{date:?}");
+                    } else {
+                        assert!(
+                            matches!(result, Err(LunarError::SolarYearOutOfRange { .. })),
+                            "{date:?}: {result:?}"
+                        );
                     }
                 }
                 start += days as i64;

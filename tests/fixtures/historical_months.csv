@@ -6,7 +6,7 @@
 #
 # One calendar line: cal_stream 1 (曹魏, 晋, 南朝) before 590-06-09, cal_stream 3
 # (隋, 唐, 五代, 宋, 元, 明, 清) after. Kept only where Yuk Tung Liu's
-# ChineseCalendar (commit 2900a97) has the same first day: 150 months
+# ChineseCalendar (commit 2900a97) has the same first day: 149 months
 # where the two disagree are left out. Eight months carry an erratum of Zhang
 # Peiyu's tables that sanmiao still has; they use the corrected date, with the
 # source in a comment.
@@ -15,6 +15,7 @@
 # historically labelled, including the 改正朔 years (237-239, 689-700, 761-762).
 #
 # first_day,lunar_year,month,leap
+0001-01-14,0,12,0
 0001-02-12,1,1,0
 0001-03-14,1,2,0
 0001-04-12,1,3,0
