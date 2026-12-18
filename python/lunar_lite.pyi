@@ -303,7 +303,8 @@ def has_leap_month(year: int) -> bool:
     """Return whether a lunar year has a leap month."""
 
 def lunar_month_days(year: int, month: int, is_leap_month: bool = False) -> int:
-    """Return the number of days in a lunar month, 29 or 30.
+    """Return the number of days in a lunar month, 29 or 30 (28 for the
+    twelfth month of lunar year 236).
 
     Raises LunarError if the year has no such month or leap month.
     """

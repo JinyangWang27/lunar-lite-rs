@@ -37,9 +37,9 @@ thiserror = "2"
 [features]
 default = ["astronomical"]
 # The astronomical backend: conversion for every year in 1..=9999 (the table
-# covers lunar years 1850..=2150 without it), solar terms, the four pillars and
+# covers lunar years 1..=2150 without it), solar terms, the four pillars and
 # `li_chun_datetime`. Disable default features for a table-only build that is
-# much smaller and supports lunar years 1850..=2150.
+# much smaller and supports lunar years 1..=2150.
 astronomical = []
 serde = ["dep:serde"]
 

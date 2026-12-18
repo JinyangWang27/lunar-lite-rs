@@ -117,7 +117,8 @@ jobs:
           path: dist
       - run: uv venv --python ${{ matrix.python }}
       - run: uv pip install pytest lunar_python==1.5.0
-      - run: uv pip install --no-index --find-links dist lunar-lite
+      # Every build is version 0.1.0: skip the cache, or uv installs an older wheel.
+      - run: uv pip install --no-cache --no-index --find-links dist lunar-lite
       - run: uv run --no-project pytest python/tests
 
   # Publishes only for a `py-v*` tag, with PyPI trusted publishing: the PyPI

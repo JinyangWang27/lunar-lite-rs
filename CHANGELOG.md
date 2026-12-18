@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Lunar years 1–1911 follow the historical calendar: the built-in table now
+  covers lunar years 1–2150, and every month before 1912 starts on the day the
+  calendar of the time gave, where sanmiao's and Yuk Tung Liu's tables agree.
+  The astronomical model differed from that calendar in 2,008 months, most of
+  them Tang to Song months (619–1280) that it started a day early. Now the
+  only differences are the numbers of 259 months in the years when the first
+  month was moved (改正朔: 9–23, 237–239, 690–700, 762), which lunar-lite still
+  numbers from the 寅 month. Where the two sources disagree (185 months), the
+  answer is unchanged.
+- The table-only build (`default-features = false`) now covers lunar years
+  1–2150 (solar dates 0001-02-12 to 2151-02-15) instead of 1850–2150. It adds
+  about 9.9 KB to a native binary instead of 2.4 KB.
+- `lunar_month_days(236, 12, false)` is 28: 景初's calendar reform made that
+  month 28 days long.
+
 ### Fixed
 
 - `solar_to_lunar` no longer returns days that don't exist, such as the 31st

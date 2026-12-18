@@ -25,9 +25,9 @@ assert_eq!(lunar_to_solar(lunar).unwrap(), solar);
 
 ## 特点
 
-- **与公布的历书核对过。** 1901–2100 年逐日对照[香港天文台的公历农历对照表](https://www.hko.gov.hk/tc/gts/time/conversion.htm)，只有 2057 年的一个月不同（见[准确性与范围](#准确性与范围)）。
-- **快。** 1850–2150 年之间的转换直接查表，每次约 7–8 纳秒，不分配堆内存。
-- **小。** 只用查表时，原生程序约增加 2.4 KB，WebAssembly 约增加 17 KB。
+- **与公布的历书核对过。** 1901–2100 年逐日对照[香港天文台的公历农历对照表](https://www.hko.gov.hk/tc/gts/time/conversion.htm)，只有 2057 年的一个月不同。公元 1 年至 1911 年，每个月的初一都与当时的历书相同（见[准确性与范围](#准确性与范围)）。
+- **快。** 公元 1 年至 2150 年之间的转换直接查表，每次约 7–8 纳秒，不分配堆内存。
+- **小。** 只用查表时，原生程序约增加 9.9 KB，WebAssembly 约增加 25 KB。
 - **需要时范围也够大。** 默认构建支持公元 1–9999 年。
 
 ## 安装
@@ -36,7 +36,7 @@ assert_eq!(lunar_to_solar(lunar).unwrap(), solar);
 cargo add lunar-lite
 ```
 
-如果只需要转换农历 1850–2150 年（公历 1850-02-12 至 2151-02-15）的日期，例如用在输入法或日历组件里，可以关闭默认特性，只用查表：
+如果只需要转换农历 1–2150 年（公历 0001-02-12 至 2151-02-15）的日期，例如用在输入法或日历组件里，可以关闭默认特性，只用查表：
 
 ```toml
 [dependencies]
@@ -45,11 +45,11 @@ lunar-lite = { version = "2", default-features = false }
 
 | | 默认 | 只用查表 |
 |---|---|---|
-| 日期转换 | 公历 1–9999 年 | 农历 1850–2150 年（公历 1850-02-12 至 2151-02-15） |
+| 日期转换 | 公历 1–9999 年 | 农历 1–2150 年（公历 0001-02-12 至 2151-02-15） |
 | 闰月、干支纪年、时辰 | ✓ | ✓ |
 | 四柱、精确立春时刻 | ✓ | – |
-| 原生程序增加的体积¹ | 100 KB | 2.4 KB |
-| WebAssembly 增加的体积¹ | 131 KB | 17 KB |
+| 原生程序增加的体积¹ | 108 KB | 9.9 KB |
+| WebAssembly 增加的体积¹ | 138 KB | 25 KB |
 
 ¹ 在只调用 `solar_to_lunar` 的最小程序里，按体积优化编译测得。
 
@@ -187,12 +187,12 @@ solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正�
 | 时期 | 结果从哪里来 |
 |---|---|
 | 1901–2100 年 | 与香港天文台的对照表逐日核对。只有一个月不同：2057 年 9 月的朔非常接近午夜，各家历书对它的记载也不一致。 |
-| 1850–2150 年的其余年份 | 来自同一张表，由天文模型生成。1850–1900 年与下面的历史历日一致，只有 1856–1896 年间的 8 个月初一差一天。 |
+| 1912–2150 年 | 一张表，由天文模型生成，并加上下面的更正。 |
 | 节气，1901–2100 年 | 与香港天文台对照表核对：4800 个日期中 4794 个一致。其余 6 个节气都在午夜前后 15 分钟内，天文台的历表把它们算到了相邻的一天。tyme4rs 按日计算的结果与天文台有 9 处不同。 |
-| 1–1911 年的历史历日 | 逐月对照 [sanmiao](https://github.com/PotatoSinology/sanmiao) 的历表，只取初一和月序都与[廖育棟](https://ytliu0.github.io/ChineseCalendar/index_chinese.html)的历表一致的月份，共 23451 个月。lunar-lite 有 2008 个月的初一或月序不同，其中 1626 个是唐至宋（619–1280 年）的月份早了一天，因为天文模型没有实行进朔。这些月份列在 [`historical_months_differences.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/tests/fixtures/historical_months_differences.txt) 里。 |
+| 1–1911 年的历史历日 | 一张历史历日表：取 [sanmiao](https://github.com/PotatoSinology/sanmiao) 的历表中初一和月序都与[廖育棟](https://ytliu0.github.io/ChineseCalendar/index_chinese.html)的历表一致的月份，共 23451 个月，lunar-lite 每个月的初一都与之相同。两家不一致的 185 个月，沿用 lunar-lite 2.2 天文模型的结果。改正朔的年份（9–23、237–239、690–700 和 762 年）当时的月序与平常不同，lunar-lite 和廖育棟一样，仍以建寅为正月编月序。 |
 | 1–9999 年的其余年份 | 由天文模型实时计算。离现在越远，结果越接近推算，不宜当作史料。 |
 
-天文模型改编自 [`tyme4rs`](https://github.com/6tail/tyme4rs)。公布的历书证明模型有误时，本库以历书为准：目前是 1906–1957 年间的 11 个月，模型与香港天文台的对照表差一天。例如 1954 年春节是 2 月 3 日，不是 2 月 4 日。这些月份和出处列在 [`corrections.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/data/lunar_table/corrections.txt) 里。
+天文模型改编自 [`tyme4rs`](https://github.com/6tail/tyme4rs)。公布的历书证明模型有误时，本库以历书为准：目前是 1916–1957 年间的 8 个月，模型与香港天文台的对照表差一天。例如 1954 年春节是 2 月 3 日，不是 2 月 4 日。这些月份和出处列在 [`corrections.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/data/lunar_table/corrections.txt) 里。
 
 ## 性能
 
@@ -203,7 +203,7 @@ solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正�
 | 公历 → 农历 | 7.4 ns | 5,365 ns | 39,984 ns |
 | 农历 → 公历 | 7.9 ns | 4,726 ns | 23,294 ns |
 
-1850–2150 年以外的日期由天文模型计算，和 1.3 一样需要几微秒。tyme4rs 的功能比本库多得多，这里只比较日期转换。想自己跑一遍，见 [`bench/versions`](https://github.com/JinyangWang27/lunar-lite-rs/tree/main/bench/versions)。
+公元 1–2150 年以外的日期由天文模型计算，和 1.3 一样需要几微秒。tyme4rs 的功能比本库多得多，这里只比较日期转换。想自己跑一遍，见 [`bench/versions`](https://github.com/JinyangWang27/lunar-lite-rs/tree/main/bench/versions)。
 
 ## 不包含的功能
 

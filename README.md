@@ -31,10 +31,11 @@ assert_eq!(lunar_to_solar(lunar).unwrap(), solar);
 
 - **Checked against published calendars.** For 1901–2100, every day matches the
   [Hong Kong Observatory's tables](https://www.hko.gov.hk/en/gts/time/conversion.htm),
-  except for one month in 2057 ([details](#accuracy-and-range)).
-- **Fast.** A conversion between 1850 and 2150 is a table lookup: about 7–8 ns,
+  except for one month in 2057. From 1 CE to 1911, every month starts on the day
+  the calendar of the time gave ([details](#accuracy-and-range)).
+- **Fast.** A conversion between 1 CE and 2150 is a table lookup: about 7–8 ns,
   with no heap allocation.
-- **Small.** The table-only build adds about 2.4 KB to a native binary, or 17 KB
+- **Small.** The table-only build adds about 9.9 KB to a native binary, or 25 KB
   to WebAssembly.
 - **Wide range when you need it.** The default build covers the years 1 to 9999.
 
@@ -44,7 +45,7 @@ assert_eq!(lunar_to_solar(lunar).unwrap(), solar);
 cargo add lunar-lite
 ```
 
-If you only convert dates in lunar years 1850–2150 (solar dates 1850-02-12 to
+If you only convert dates in lunar years 1–2150 (solar dates 0001-02-12 to
 2151-02-15), as an input method or a calendar widget does, use the table-only
 build:
 
@@ -55,11 +56,11 @@ lunar-lite = { version = "2", default-features = false }
 
 | | Default | Table-only |
 |---|---|---|
-| Date conversion | solar years 1–9999 | lunar years 1850–2150 (1850-02-12 to 2151-02-15) |
+| Date conversion | solar years 1–9999 | lunar years 1–2150 (0001-02-12 to 2151-02-15) |
 | Leap months, stem-branch years, 时辰 | ✓ | ✓ |
 | Four pillars, exact 立春 time | ✓ | – |
-| Added to a native binary¹ | 100 KB | 2.4 KB |
-| Added to WebAssembly¹ | 131 KB | 17 KB |
+| Added to a native binary¹ | 108 KB | 9.9 KB |
+| Added to WebAssembly¹ | 138 KB | 25 KB |
 
 ¹ For a minimal program that only calls `solar_to_lunar`, built for size.
 
@@ -224,14 +225,14 @@ reason, and where the sources and the calendars of rival regimes disagree.
 | Period | Where results come from |
 |---|---|
 | 1901–2100 | Compared day by day with the Hong Kong Observatory's tables. One month differs: the new moon of September 2057 falls very close to midnight, and published calendars disagree about it. |
-| Rest of 1850–2150 | The same table, generated from the astronomical model. For 1850–1900 it matches the historical calendar below except in eight months between 1856 and 1896, which start a day off. |
+| 1912–2150 | One table, generated from the astronomical model with the corrections below. |
 | Solar terms, 1901–2100 | Compared with the Hong Kong Observatory's tables: 4,794 of the 4,800 dates match. The other six terms fall within 15 minutes of midnight, where the Observatory's ephemeris puts them on the neighbouring day. tyme4rs's calendar day differs from the Observatory in nine. |
-| 1–1911, historical calendar | Compared month by month with [sanmiao](https://github.com/PotatoSinology/sanmiao)'s tables, where [Yuk Tung Liu's](https://ytliu0.github.io/ChineseCalendar/) agree on the first day and the month number: 23,451 months. lunar-lite gives a different first day or month number in 2,008. Most of them, 1,626, are Tang to Song months (619–1280) that it starts a day early, because the model doesn't apply 进朔. The months are listed in [`historical_months_differences.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/tests/fixtures/historical_months_differences.txt). |
+| 1–1911, historical calendar | A table of the historical calendar: [sanmiao](https://github.com/PotatoSinology/sanmiao)'s tables, where [Yuk Tung Liu's](https://ytliu0.github.io/ChineseCalendar/) agree on the first day and the month number (23,451 months). Every one of those months starts on the same day in lunar-lite. Where the two sources disagree (185 months), lunar-lite keeps the answer of its 2.2 model. In the years when the first month was moved (改正朔: 9–23, 237–239, 690–700 and 762), lunar-lite numbers the months as usual, counting from the 寅 month, like Liu; the calendar of the time numbered them differently. |
 | Other years, 1–9999 | The astronomical model, computed on the fly. The further from today, the more it is an extrapolation and the less it is a historical record. |
 
 The model is adapted from [`tyme4rs`](https://github.com/6tail/tyme4rs).
 Where a published calendar shows the model is wrong, lunar-lite follows the
-calendar: so far in eleven months between 1906 and 1957, where the
+calendar: so far in eight months between 1916 and 1957, where the
 Observatory's tables disagree with the model by one day. For example, the 1954
 Spring Festival was on 3 February, not 4 February. The months and their sources
 are in
@@ -247,7 +248,7 @@ Apple M6:
 | Solar → lunar | 7.4 ns | 5,365 ns | 39,984 ns |
 | Lunar → solar | 7.9 ns | 4,726 ns | 23,294 ns |
 
-Dates outside 1850–2150 use the astronomical model and take microseconds, as in
+Dates outside 1–2150 use the astronomical model and take microseconds, as in
 1.3. tyme4rs is a much broader calendar library, so this compares only the
 conversion. To run it yourself, see
 [`bench/versions`](https://github.com/JinyangWang27/lunar-lite-rs/tree/main/bench/versions).

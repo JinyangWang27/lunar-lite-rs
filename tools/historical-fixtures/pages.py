@@ -41,11 +41,9 @@ PERIODS = {"0-618": (0, 618), "619-1280": (619, 1280),
 
 # The words that appear inside generated table cells.
 WORDS = {
-    "en": {"early": "a day early", "late": "a day late",
-           "label": "numbered differently", "first_day": "first day",
-           "number": "month number", "yes": "yes", "no": "no"},
-    "zh": {"early": "早一天", "late": "晚一天", "label": "月序不同",
-           "first_day": "初一", "number": "月序", "yes": "是", "no": "否"},
+    "en": {"first_day": "first day", "number": "month number", "yes": "yes",
+           "no": "no"},
+    "zh": {"first_day": "初一", "number": "月序", "yes": "是", "no": "否"},
 }  # fmt: skip
 
 
@@ -118,41 +116,29 @@ def values(words: dict[str, str], lite: LunarLite) -> dict[str, str]:
     """Every placeholder's value, in one language's words."""
     v = {}
 
-    # Historical calendar, 1-1911.
+    # Historical calendar, 1-1911. lunar-lite's table is made from it, so a
+    # month can only differ in its number, in the 改正朔 years.
     checked = rows(FIXTURES / "historical_months.csv")
-    diffs = []  # (year, first day, historical month, lunar-lite, kind)
-    path = FIXTURES / "historical_months_differences.txt"
-    for text in path.read_text(encoding="utf-8").splitlines():
-        if not text.startswith("#"):
-            fields, ours = text.split("  lunar-lite: ")
-            date, year, month, leap, kind = fields.split(",")
-            v_ = label((int(year), int(month), leap == "1"))
-            diffs.append((int(year), date, v_, ours, kind))
-    # Self-check: the differences listed must be exactly the rows that
-    # tests/historical_calendar.rs would write from the snapshots.
-    expected = set()
+    renumbered = []  # (year, first day, historical month, lunar-lite)
+    shifted = []
     for (date, year, month, leap), _ in checked:
         j, theirs = parse_date(date), label((int(year), int(month), leap == "1"))
         ours = lite.on(j)
-        if ours != theirs:
-            month_of = theirs.removesuffix("/1") + "/"  # e.g. `23/闰11/`
-            if ours == month_of + "2":
-                kind = "early"
-            elif lite.on(j + 1) == month_of + "1":
-                kind = "late"
-            else:
-                kind = "label"
-            expected.add((int(year), date, theirs, ours, kind))
-    assert expected == set(diffs), expected ^ set(diffs)
+        if not ours.endswith("/1") or lite.on(j - 1).endswith("/1"):
+            shifted.append(date)
+        elif ours != theirs:
+            renumbered.append((int(year), date, theirs, ours))
+    assert not shifted, f"months starting on another day: {shifted}"
     for key, (first, last) in PERIODS.items():
-        mine = [d for d in diffs if first <= d[0] <= last]
         v[f"checked:{key}"] = (
             f"{sum(1 for (_, y, *_), _ in checked if first <= int(y) <= last):,}"
         )
-        v[f"differ:{key}"] = f"{len(mine):,}"
-        for kind in ("early", "late", "label"):
-            v[f"{kind}:{key}"] = f"{sum(1 for d in mine if d[4] == kind):,}"
-        v[f"diffs:{key}"] = table_rows([[d[1], d[2], d[3], words[d[4]]] for d in mine])
+        v[f"renumbered:{key}"] = (
+            f"{sum(1 for d in renumbered if first <= d[0] <= last):,}"
+        )
+    v["checked"] = f"{len(checked):,}"
+    v["renumbered"] = f"{len(renumbered):,}"
+    v["renumbered_rows"] = table_rows([list(d[1:]) for d in renumbered])
 
     # Hong Kong Observatory, 1901-2100.
     hko = rows(FIXTURES / "hko_lunar_months.csv")

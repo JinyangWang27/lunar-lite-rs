@@ -81,11 +81,12 @@ The package is typed, and `help(lunar_lite)` documents every function.
 | Period | Where results come from |
 |---|---|
 | 1901–2100 | Checked day by day against the Hong Kong Observatory's tables. One month differs, in September 2057, when the new moon is very close to midnight. |
-| Rest of 1850–2150 | The same built-in table, not checked against a published calendar. |
+| 1–1911 | The historical calendar: every month starts on the day the calendar of the time gave. |
+| Rest of 1912–2150 | The same built-in table, not checked against a published calendar. |
 | Other years, 1–9999 | An astronomical model. The further from today, the more it is an extrapolation. |
 
 The wheels cover all of these. A
-[build without the model](#table-only-build) covers lunar years 1850–2150
+[build without the model](#table-only-build) covers lunar years 1–2150
 only. The
 [main README](https://github.com/JinyangWang27/lunar-lite-rs#accuracy-and-range)
 has the details.
@@ -136,7 +137,7 @@ leave the model out, build without the Cargo feature `astronomical`:
 pip install lunar-lite --no-binary lunar-lite --config-settings=build-args="--no-default-features"
 ```
 
-That build covers lunar years 1850–2150 and has no solar terms or four pillars.
+That build covers lunar years 1–2150 and has no solar terms or four pillars.
 The type stub always describes the full package, so a type checker does not
 report those missing names; importing them raises `ImportError`.
 

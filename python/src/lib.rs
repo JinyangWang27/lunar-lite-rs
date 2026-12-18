@@ -318,7 +318,8 @@ fn has_leap_month(year: Int<i32>) -> PyResult<bool> {
     core::has_leap_month(year.0).map_err(to_py_err)
 }
 
-/// Return the number of days in a lunar month, 29 or 30.
+/// Return the number of days in a lunar month, 29 or 30 (28 for the
+/// twelfth month of lunar year 236).
 ///
 /// Raises LunarError if the year has no such month or leap month.
 #[pyfunction]

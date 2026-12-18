@@ -1,13 +1,16 @@
 //! Exhaustive checks over the lunar-year table range (lunar years
-//! `1850..=2150`), plus the edges of that range. Runs with and without the
+//! `1..=2150`), plus the edges of that range. Runs with and without the
 //! `astronomical` feature.
 
+mod common;
+
+use common::{from_jdn, jdn};
 use lunar_lite::{
     LunarDate, SolarDate, leap_month, lunar_month_days, lunar_to_solar, solar_to_lunar,
 };
 
 const FIRST: SolarDate = SolarDate {
-    year: 1850,
+    year: 1,
     month: 2,
     day: 12,
 };
@@ -18,35 +21,15 @@ const LAST: SolarDate = SolarDate {
     day: 15,
 };
 
+/// The next day, across the 1582 Gregorian reform.
 fn next_day(d: SolarDate) -> SolarDate {
-    let leap = d.year % 4 == 0 && (d.year % 100 != 0 || d.year % 400 == 0);
-    let len = match d.month {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 if leap => 29,
-        _ => 28,
-    };
-    match (d.day == len, d.month == 12) {
-        (false, _) => SolarDate {
-            day: d.day + 1,
-            ..d
-        },
-        (true, false) => SolarDate {
-            month: d.month + 1,
-            day: 1,
-            ..d
-        },
-        (true, true) => SolarDate {
-            year: d.year + 1,
-            month: 1,
-            day: 1,
-        },
-    }
+    from_jdn(jdn(d) + 1)
 }
 
 /// Walks every day of the range: each conversion round-trips, consecutive days
-/// advance by exactly one lunar day, and every month is 29 or 30 days long and
-/// agrees with `lunar_month_days` / `leap_month`.
+/// advance by exactly one lunar day, and every month is 29 or 30 days long
+/// (except lunar year 236's last month, see below) and agrees with
+/// `lunar_month_days` / `leap_month`.
 #[test]
 fn every_day_in_the_table_range_is_consistent() {
     let mut date = FIRST;
@@ -62,7 +45,12 @@ fn every_day_in_the_table_range_is_consistent() {
                     p.day,
                     "{p:?}"
                 );
-                assert!(p.day == 29 || p.day == 30);
+                // 景初's calendar reform made 青龙四年十二月 28 days long.
+                let short = (p.year, p.month, p.is_leap_month) == (236, 12, false);
+                assert!(
+                    p.day == 29 || p.day == 30 || (short && p.day == 28),
+                    "{p:?}"
+                );
                 // A regular month is followed by its leap instance, if the year
                 // has one; otherwise month 12 rolls over to the next New Year.
                 let expected = if !p.is_leap_month && leap_month(p.year).unwrap() == Some(p.month) {
@@ -86,7 +74,7 @@ fn every_day_in_the_table_range_is_consistent() {
         } else {
             assert_eq!(
                 (lunar.year, lunar.month, lunar.day, lunar.is_leap_month),
-                (1850, 1, 1, false)
+                (1, 1, 1, false)
             );
         }
         days += 1;
@@ -97,7 +85,8 @@ fn every_day_in_the_table_range_is_consistent() {
         previous = Some(lunar);
         date = next_day(date);
     }
-    assert_eq!(days, 109_942);
+    assert_eq!(days, jdn(LAST) - jdn(FIRST) + 1);
+    assert_eq!(days, 785_277);
 }
 
 /// Spot values that every version of lunar-lite (and MSIME's tests) agree on.
@@ -135,14 +124,14 @@ fn table_only_build_rejects_dates_outside_the_table() {
     use lunar_lite::LunarError;
 
     let before = SolarDate {
-        year: 1850,
+        year: 1,
         month: 2,
         day: 11,
     };
     let after = next_day(LAST);
     assert_eq!(
         solar_to_lunar(before).unwrap_err(),
-        LunarError::SolarYearOutOfRange { year: 1850 }
+        LunarError::SolarYearOutOfRange { year: 1 }
     );
     assert_eq!(
         solar_to_lunar(after).unwrap_err(),
@@ -171,7 +160,7 @@ fn table_only_build_rejects_dates_outside_the_table() {
             day: 30
         }
     );
-    for year in [1849, 2151] {
+    for year in [0, 2151] {
         assert_eq!(
             leap_month(year).unwrap_err(),
             LunarError::LunarYearOutOfRange { year }
@@ -193,9 +182,9 @@ fn table_only_build_rejects_dates_outside_the_table() {
     }
     // Errors keep their validation order: a bad month is reported before the year.
     assert_eq!(
-        lunar_month_days(1849, 13, false).unwrap_err(),
+        lunar_month_days(0, 13, false).unwrap_err(),
         LunarError::InvalidLunarMonth {
-            year: 1849,
+            year: 0,
             month: 13,
             is_leap_month: false
         }
@@ -211,7 +200,7 @@ fn hybrid_build_is_continuous_across_the_table_edges() {
     for (start, days) in [
         (
             SolarDate {
-                year: 1849,
+                year: 1,
                 month: 1,
                 day: 1,
             },

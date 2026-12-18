@@ -1,6 +1,6 @@
 //! The documented historical corrections (`data/lunar_table/corrections.txt`).
 //!
-//! Eleven lunar months between 1906 and 1957 start on the date published by
+//! Eight lunar months between 1916 and 1957 start on the date published by
 //! the Hong Kong Observatory's Gregorian-Lunar Calendar Conversion Tables,
 //! where the astronomical model starts them one day off. These tests pin that
 //! lunar-lite follows the published calendar; `table::tests` in `src/table.rs`
@@ -17,10 +17,10 @@ fn day_before(date: SolarDate) -> SolarDate {
 }
 
 #[test]
-fn there_are_eleven_corrections_all_before_1958() {
+fn there_are_eight_corrections_from_1916_to_1957() {
     let corrections = common::corrections();
-    assert_eq!(corrections.len(), 11);
-    assert!(corrections.iter().all(|c| (1906..=1957).contains(&c.year)));
+    assert_eq!(corrections.len(), 8);
+    assert!(corrections.iter().all(|c| (1916..=1957).contains(&c.year)));
 }
 
 #[test]

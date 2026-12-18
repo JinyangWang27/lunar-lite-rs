@@ -19,8 +19,8 @@ use std::path::{Path, PathBuf};
 const MIN_LUNAR_YEAR: i64 = -1;
 const MAX_LUNAR_YEAR: i64 = 9_999;
 
-// Lunar-table bounds; kept in sync with `data/lunar_table/lunar_years.txt`.
-const TABLE_FIRST_YEAR: i64 = 1850;
+// Lunar-table bounds; kept in sync with `data/lunar_table/`.
+const TABLE_FIRST_YEAR: i64 = 1;
 const TABLE_LAST_YEAR: i64 = 2150;
 
 fn data_path(name: &str) -> PathBuf {
@@ -175,6 +175,7 @@ fn emit_str(out: &mut String, name: &str, value: &str) {
 }
 
 fn main() {
+    println!("cargo:rerun-if-changed=data/lunar_table/historical_years.txt");
     println!("cargo:rerun-if-changed=data/lunar_table/lunar_years.txt");
     println!("cargo:rerun-if-changed=build.rs");
     write_out("lunar_table.rs", &lunar_table());
@@ -308,120 +309,134 @@ fn write_out(file: &str, contents: &str) {
     fs::write(&dest, contents).unwrap_or_else(|e| panic!("writing {}: {e}", dest.display()));
 }
 
-/// Days since 1970-01-01 in the proleptic Gregorian calendar (Hinnant). The
-/// table only covers Gregorian-era dates, so no Julian handling is needed.
+/// Days since 1970-01-01: Julian calendar before 1582-10-15, Gregorian from
+/// then on. Must match `days_from_civil` in `src/table.rs`.
 fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     let y = if month <= 2 { year - 1 } else { year };
-    let era = if y >= 0 { y } else { y - 399 } / 400;
-    let yoe = y - era * 400;
     let mp = (month + 9) % 12;
     let doy = (153 * mp + 2) / 5 + day - 1;
+    if (year, month, day) < (1582, 10, 15) {
+        // Years from 1 CE, so `y` is never negative.
+        return 365 * y + y / 4 + doy - 719_470;
+    }
+    let era = y / 400;
+    let yoe = y - era * 400;
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
     era * 146_097 + doe - 719_468
 }
 
-/// Packs `data/lunar_table/lunar_years.txt` into one `u32` per lunar year:
+/// Packs the lunar-year table into one `u32` per lunar year, from
+/// `data/lunar_table/historical_years.txt` (lunar years `1..=1911`) and
+/// `data/lunar_table/lunar_years.txt` (`1912..=2150`):
 ///
 /// - bits `0..=12`: bit `i` set means the `i`-th month of the year (calendar
 ///   order, the leap month directly after its regular month) has 30 days,
 ///   clear means 29;
 /// - bits `13..=16`: the leap month number, `0` for none;
-/// - bits `17..=22`: lunar New Year's Day as a 0-based day of the Gregorian
-///   year it falls in (always January or February).
+/// - bits `17..=22`: lunar New Year's Day as a 0-based day of the year it
+///   falls in (always January or February; Julian calendar before 1582-10-15);
+/// - bit `23`: the last month has 28 days (its bit `i` is then clear). Only
+///   lunar year 236 has one, from 景初's calendar reform.
 ///
 /// The source rows are checked for shape and for continuity: every year must
 /// start exactly where the previous year's months end.
 fn lunar_table() -> String {
-    let name = "lunar_table/lunar_years.txt";
-    let text = read(name);
     let mut words = Vec::new();
     let mut previous_end: Option<i64> = None;
     let mut expected_year = TABLE_FIRST_YEAR;
-    for (lineno, raw) in text.lines().enumerate() {
-        let line = raw.split('#').next().unwrap_or("").trim();
-        if line.is_empty() {
-            continue;
-        }
-        let at = || format!("{name}:{}", lineno + 1);
-        let fields: Vec<&str> = line.split_whitespace().collect();
-        assert!(
-            fields.len() == 15 || fields.len() == 16,
-            "{}: expected 15 or 16 fields",
-            at()
-        );
-        let year: i64 = fields[0]
-            .parse()
-            .unwrap_or_else(|_| panic!("{}: bad year", at()));
-        assert_eq!(year, expected_year, "{}: years must be consecutive", at());
-        expected_year += 1;
-
-        let (month, day) = fields[1]
-            .split_once('-')
-            .and_then(|(m, d)| Some((m.parse::<i64>().ok()?, d.parse::<i64>().ok()?)))
-            .unwrap_or_else(|| panic!("{}: new year must be MM-DD", at()));
-        assert!(
-            month == 1 || month == 2,
-            "{}: new year must fall in Jan or Feb",
-            at()
-        );
-        let new_year = days_from_civil(year, month, day);
-        let day_of_year = new_year - days_from_civil(year, 1, 1);
-        assert!(
-            (0..64).contains(&day_of_year),
-            "{}: new-year offset overflows 6 bits",
-            at()
-        );
-        if let Some(end) = previous_end {
-            assert_eq!(
-                new_year,
-                end,
-                "{}: new year does not follow the previous year's last month",
+    for name in [
+        "lunar_table/historical_years.txt",
+        "lunar_table/lunar_years.txt",
+    ] {
+        let text = read(name);
+        for (lineno, raw) in text.lines().enumerate() {
+            let line = raw.split('#').next().unwrap_or("").trim();
+            if line.is_empty() {
+                continue;
+            }
+            let at = || format!("{name}:{}", lineno + 1);
+            let fields: Vec<&str> = line.split_whitespace().collect();
+            assert!(
+                fields.len() == 15 || fields.len() == 16,
+                "{}: expected 15 or 16 fields",
                 at()
             );
-        }
+            let year: i64 = fields[0]
+                .parse()
+                .unwrap_or_else(|_| panic!("{}: bad year", at()));
+            assert_eq!(year, expected_year, "{}: years must be consecutive", at());
+            expected_year += 1;
 
-        let leap: i64 = fields[2]
-            .parse()
-            .unwrap_or_else(|_| panic!("{}: bad leap month", at()));
-        assert!(
-            (0..=12).contains(&leap),
-            "{}: leap month must be 0..=12",
-            at()
-        );
-        let lengths = &fields[3..];
-        let expected_months = if leap == 0 { 12 } else { 13 };
-        assert_eq!(
-            lengths.len(),
-            expected_months,
-            "{}: month count does not match leap month",
-            at()
-        );
-
-        let mut word = (leap as u32) << 13 | (day_of_year as u32) << 17;
-        let mut total = 0;
-        for (index, length) in lengths.iter().enumerate() {
-            match *length {
-                "29" => total += 29,
-                "30" => {
-                    total += 30;
-                    word |= 1 << index;
-                }
-                other => panic!("{}: month length must be 29 or 30, got {other:?}", at()),
+            let (month, day) = fields[1]
+                .split_once('-')
+                .and_then(|(m, d)| Some((m.parse::<i64>().ok()?, d.parse::<i64>().ok()?)))
+                .unwrap_or_else(|| panic!("{}: new year must be MM-DD", at()));
+            assert!(
+                month == 1 || month == 2,
+                "{}: new year must fall in Jan or Feb",
+                at()
+            );
+            let new_year = days_from_civil(year, month, day);
+            let day_of_year = new_year - days_from_civil(year, 1, 1);
+            assert!(
+                (0..64).contains(&day_of_year),
+                "{}: new-year offset overflows 6 bits",
+                at()
+            );
+            if let Some(end) = previous_end {
+                assert_eq!(
+                    new_year,
+                    end,
+                    "{}: new year does not follow the previous year's last month",
+                    at()
+                );
             }
+
+            let leap: i64 = fields[2]
+                .parse()
+                .unwrap_or_else(|_| panic!("{}: bad leap month", at()));
+            assert!(
+                (0..=12).contains(&leap),
+                "{}: leap month must be 0..=12",
+                at()
+            );
+            let lengths = &fields[3..];
+            let expected_months = if leap == 0 { 12 } else { 13 };
+            assert_eq!(
+                lengths.len(),
+                expected_months,
+                "{}: month count does not match leap month",
+                at()
+            );
+
+            let mut word = (leap as u32) << 13 | (day_of_year as u32) << 17;
+            let mut total = 0;
+            for (index, length) in lengths.iter().enumerate() {
+                match *length {
+                    "29" => total += 29,
+                    "30" => {
+                        total += 30;
+                        word |= 1 << index;
+                    }
+                    "28" if year == 236 && index == lengths.len() - 1 => {
+                        total += 28;
+                        word |= 1 << 23;
+                    }
+                    other => panic!("{}: month length must be 29 or 30, got {other:?}", at()),
+                }
+            }
+            previous_end = Some(new_year + total);
+            words.push(word);
         }
-        previous_end = Some(new_year + total);
-        words.push(word);
     }
     assert_eq!(
         expected_year,
         TABLE_LAST_YEAR + 1,
-        "{name}: table must end at {TABLE_LAST_YEAR}"
+        "the table must end at {TABLE_LAST_YEAR}"
     );
 
     let mut out = String::new();
-    out.push_str(
-        "// @generated by build.rs from data/lunar_table/lunar_years.txt. Do not edit.\n\n",
-    );
+    out.push_str("// @generated by build.rs from data/lunar_table/. Do not edit.\n\n");
     writeln!(
         out,
         "pub(crate) const TABLE_FIRST_YEAR: i32 = {TABLE_FIRST_YEAR};"

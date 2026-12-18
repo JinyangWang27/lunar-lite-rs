@@ -147,15 +147,10 @@ impl LunarMonth {
         } else {
             0
         };
-        // The `year > 8 && year < 24` and `year != 239 && year != 240` branches
-        // are inherited from tyme4rs 1.5.0 compatibility behaviour; do not
-        // adjust without rerunning the snapshot tests.
-        let mut offset = 2.0;
-        if self.year > 8 && self.year < 24 {
-            offset = 1.0;
-        } else if previous_leap_month > 10 && self.year != 239 && self.year != 240 {
-            offset = 3.0;
-        }
+        // tyme4rs also numbers the 改正朔 years 9-23 and 239-240 differently;
+        // lunar-lite's table answers lunar years 1..=1911, so the model has no
+        // such special cases.
+        let offset = if previous_leap_month > 10 { 3.0 } else { 2.0 };
 
         Ok(winter_solstice_new_moon_offset
             + SYNODIC_MONTH_DAYS * (offset + self.index_in_year()? as f64))

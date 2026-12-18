@@ -21,7 +21,7 @@
 //!
 //! `lunar-lite` has two calendar backends:
 //!
-//! - A compact **lunar-year table** for lunar years `1850..=2150` (about 1 KiB
+//! - A compact **lunar-year table** for lunar years `1..=2150` (about 8.4 KiB
 //!   of data, integer-only lookups). It is always compiled in and answers
 //!   every date it covers.
 //! - A small **astronomical backend** (`astronomical` feature, on by default)
@@ -30,12 +30,18 @@
 //!   four-pillar and LiChun APIs. Portions of its kernel are adapted from
 //!   MIT-licensed `6tail/tyme4rs`; see `LICENSE-THIRD-PARTY.md`.
 //!
-//! The table is generated from the astronomical backend, with one documented
-//! exception: eleven lunar months between 1906 and 1957 start on the date
-//! published by the Hong Kong Observatory rather than one day off, where the
-//! tyme4rs-compatible model disagrees with the historical calendar (for
-//! example, it put the 1954 Spring Festival on February 4 instead of
-//! February 3). The list, with sources, is in
+//! For lunar years `1..=1911` the table is the historical calendar: every
+//! month starts on the day the calendar of the time gave. In the years when
+//! the first month was moved (改正朔: 9-23, 237-239, 690-700 and 762), months
+//! are numbered as usual, from the 寅 month, not as they were numbered then.
+//! See `data/lunar_table/historical_years.txt`.
+//!
+//! For `1912..=2150` the table is generated from the astronomical backend,
+//! with one documented exception: eight lunar months between 1916 and 1957
+//! start on the date published by the Hong Kong Observatory rather than one
+//! day off, where the tyme4rs-compatible model disagrees with the published
+//! calendar (for example, it put the 1954 Spring Festival on February 4
+//! instead of February 3). The list, with sources, is in
 //! `data/lunar_table/corrections.txt`.
 //!
 //! With the default features:
@@ -59,12 +65,12 @@
 //! The underlying ΔT and calibration tables are most accurate near the
 //! modern era and extrapolate for years far from it; extreme-year output
 //! should be read as "what the tyme-compatible model computes," not as
-//! ground truth. Before 1912 the model differs from the historical calendar in
-//! about 2,000 months; the README's accuracy section has the details.
+//! ground truth. Between 1 CE and 2150 the table answers instead; the
+//! README's accuracy section has the details.
 //!
 //! Without the `astronomical` feature (`default-features = false`), every
-//! conversion and lunar-month API covers lunar years `1850..=2150` (solar dates
-//! `1850-02-12..=2151-02-15`). Dates outside
+//! conversion and lunar-month API covers lunar years `1..=2150` (solar dates
+//! `0001-02-12..=2151-02-15`). Dates outside
 //! it return [`LunarError::SolarYearOutOfRange`] or
 //! [`LunarError::LunarYearOutOfRange`]. Results inside the range are identical
 //! with or without the feature.

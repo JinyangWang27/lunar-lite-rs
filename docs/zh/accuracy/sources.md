@@ -12,7 +12,7 @@ sanmiao 仍保留张培瑜表中的这些错误；核对时采用的是更正后
 
 ## 各来源有分歧的月份
 
-有 {{ disputed }} 个月 sanmiao 与廖育栋的初一或月序不同，故未核对。其中 {{ disputed_agree }} 个月 lunar-lite 与 sanmiao 一致。两类分歧都已在 [issue #4](https://github.com/PotatoSinology/sanmiao/issues/4) 中报告给 sanmiao；在证明某一方正确之前，lunar-lite 保持原有结果。
+有 {{ disputed }} 个月 sanmiao 与廖育栋的初一或月序不同，故未核对。其中 {{ disputed_agree }} 个月 lunar-lite 与 sanmiao 一致。两类分歧都已在 [issue #4](https://github.com/PotatoSinology/sanmiao/issues/4) 中报告给 sanmiao；在证明某一方正确之前，lunar-lite 保持 2.2 版天文模型的结果。
 
 ??? note "这 {{ disputed }} 个月"
 

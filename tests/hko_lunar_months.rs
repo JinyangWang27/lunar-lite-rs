@@ -1,7 +1,7 @@
 //! The first day of every lunar month from 1901 to 2100, against the Hong
 //! Kong Observatory's Gregorian-Lunar Calendar Conversion Tables
 //! (`tests/fixtures/hko_lunar_months.csv`). lunar-lite follows the
-//! Observatory in every month but one, including the eleven corrected months.
+//! Observatory in every month but one, including the eight corrected months.
 //! Runs with and without the `astronomical` feature.
 
 mod common;

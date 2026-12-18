@@ -26,5 +26,5 @@ pyo3 = { version = "0.30", features = ["abi3-py39"] }
 [features]
 default = ["astronomical"]
 # Years 1..=9999, solar terms and the four pillars. Without it the module is
-# table-only: lunar years 1850..=2150.
+# table-only: lunar years 1..=2150.
 astronomical = ["lunar_core/astronomical"]

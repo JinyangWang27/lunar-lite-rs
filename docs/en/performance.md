@@ -13,7 +13,7 @@ an Apple M6:
 | Solar → lunar | 7.4 ns | 5,365 ns | 39,984 ns |
 | Lunar → solar | 7.9 ns | 4,726 ns | 23,294 ns |
 
-Between 1850 and 2150 a conversion is a table lookup, with no heap allocation.
+Between 1 CE and 2150 a conversion is a table lookup, with no heap allocation.
 Dates outside that range use the astronomical model and take microseconds.
 tyme4rs is a much broader calendar library, so this compares only the
 conversion. To run it yourself, see
@@ -43,7 +43,7 @@ uv run --group bench bench/bench_solar_to_lunar.py
 
 ## Size
 
-If you only convert dates in lunar years 1850–2150 (solar dates 1850-02-12 to
+If you only convert dates in lunar years 1–2150 (solar dates 0001-02-12 to
 2151-02-15), as an input method or a calendar widget does, turn off the default
 features to use only the table:
 
@@ -54,10 +54,10 @@ lunar-lite = { version = "2", default-features = false }
 
 | | Default | Table-only |
 |---|---|---|
-| Date conversion | solar years 1–9999 | lunar years 1850–2150 (1850-02-12 to 2151-02-15) |
+| Date conversion | solar years 1–9999 | lunar years 1–2150 (0001-02-12 to 2151-02-15) |
 | Leap months, stem-branch years, 时辰 | ✓ | ✓ |
 | Four pillars, solar terms | ✓ | – |
-| Added to a native binary¹ | 100 KB | 2.4 KB |
-| Added to WebAssembly¹ | 131 KB | 17 KB |
+| Added to a native binary¹ | 108 KB | 9.9 KB |
+| Added to WebAssembly¹ | 138 KB | 25 KB |
 
 ¹ For a minimal program that only calls `solar_to_lunar`, built for size.

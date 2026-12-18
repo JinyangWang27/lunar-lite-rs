@@ -18,9 +18,9 @@ assert_eq!(lunar.to_chinese_string(), "甲辰年正月初一");
 assert_eq!(lunar_to_solar(lunar).unwrap(), solar);
 ```
 
-If you only convert dates in lunar years 1850–2150 (solar dates 1850-02-12 to
+If you only convert dates in lunar years 1–2150 (solar dates 0001-02-12 to
 2151-02-15), as an input method or a calendar widget does, the table-only build
-adds about 2.4 KB instead of 100 KB:
+adds about 9.9 KB instead of 108 KB:
 
 ```toml
 [dependencies]

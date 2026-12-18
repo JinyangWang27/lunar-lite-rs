@@ -11,7 +11,7 @@ use crate::{LunarDate, LunarError, SolarDate};
 
 /// Converts a Gregorian (solar) date to its Chinese lunar date.
 ///
-/// Dates in lunar years `1850..=2150` are answered from the built-in lunar-year
+/// Dates in lunar years `1..=2150` are answered from the built-in lunar-year
 /// table; other dates use the astronomical backend (`astronomical` feature,
 /// on by default).
 ///
@@ -20,7 +20,7 @@ use crate::{LunarDate, LunarError, SolarDate};
 /// Returns [`LunarError::InvalidSolarDate`] if `date` is not a real calendar
 /// date, or [`LunarError::SolarYearOutOfRange`] if it falls outside solar years
 /// `1..=9999` (or, without the `astronomical` feature, outside the table's
-/// lunar years `1850..=2150`).
+/// lunar years `1..=2150`).
 pub fn solar_to_lunar(date: SolarDate) -> Result<LunarDate, LunarError> {
     validate_solar_date(date)?;
     match table::solar_to_lunar(date) {
@@ -37,17 +37,6 @@ fn solar_to_lunar_beyond_table(date: SolarDate) -> Result<LunarDate, LunarError>
     while offset < 0 {
         month = month.next(-1)?;
         offset += month.day_count()? as i32;
-    }
-    // Under 新朝's 建丑 calendar (9-23 CE) lunar months run ahead of the solar
-    // month numbers, so the date can also fall after the month ends. No month
-    // is shorter than 29 days, so most dates skip the length calculation.
-    while offset >= 29 {
-        let days = month.day_count()? as i32;
-        if offset < days {
-            break;
-        }
-        offset -= days;
-        month = month.next(1)?;
     }
 
     Ok(LunarDate {
@@ -72,7 +61,7 @@ fn solar_to_lunar_beyond_table(date: SolarDate) -> Result<LunarDate, LunarError>
 ///
 /// Returns [`LunarError::InvalidLunarDate`] if the date does not exist,
 /// [`LunarError::LunarYearOutOfRange`] if the lunar year is outside `-1..=9999`
-/// (without the `astronomical` feature: outside `1850..=2150`), or
+/// (without the `astronomical` feature: outside `1..=2150`), or
 /// [`LunarError::SolarYearOutOfRange`] if the resulting solar date is outside
 /// solar years `1..=9999`.
 pub fn lunar_to_solar(date: LunarDate) -> Result<SolarDate, LunarError> {
