@@ -29,15 +29,18 @@ TEXT = {
         "rule_html": (
             "From 1912 on, the calendar follows a rule (GB/T 33661-2017: a month begins "
             "on the day of the new moon at UTC+8, the winter solstice falls in the "
-            "eleventh month, and the first month without a major solar term in a "
-            "13-month year is the leap month), checked against the "
+            "eleventh month, and when there are 13 months from one winter-solstice "
+            "month up to (not including) the next, the first of them without a major "
+            "solar term is the leap month), checked against the "
             '<a href="https://www.hko.gov.hk/en/gts/time/conversion.htm">Hong Kong '
             "Observatory's tables</a>. Before 1912 the right answer is what the "
             "calendar of the time said, whatever its astronomy: lunar-lite is checked "
             "against that historical calendar, not against modern astronomy."
         ),
         "checked_html": (
-            "Only months that two independent sources agree on are checked; see "
+            "Only months where two datasets have the same first day are checked. "
+            "Before 1645 both derive from the same published tables, so they can "
+            "share an error; the known errata are corrected. See "
             '<a href="#sources">Sources</a>.'
         ),
         "a_day_early": "a day early",
@@ -83,7 +86,7 @@ TEXT = {
         ],
         "diff_head": [
             "First day", "Historical month", "lunar-lite on that day",
-            "lunar-lite starts it",
+            "Difference",
         ],
         # Other regimes.
         "regimes_h": "Calendars of other regimes",
@@ -96,7 +99,7 @@ TEXT = {
         ),
         "regimes_head": [
             "Regime", "sanmiao stream", "Years", "Months starting on another day",
-            "Months numbered differently",
+            "Same first day, numbered differently",
         ],
         "regime_summary": "{name}: {n} months",
         "regime_head": [
@@ -144,8 +147,8 @@ TEXT = {
         'summary_h': '概要',
         'summary_p': 'lunar-lite 所得各农历月的初一，与公开历书的比较。',
         'summary_head': ['时期', '核对月数', '不一致', '早一天', '晚一天', '月序不同'],
-        'rule_html': '1912 年起，历法依规则推算（GB/T 33661-2017：每月以 UTC+8 的朔日为初一，冬至所在之月为十一月，十三个月的年份中第一个没有中气的月为闰月），并对照<a href="https://www.hko.gov.hk/sc/gts/time/conversion.htm">香港天文台的历表</a>核对。1912 年以前，以当时所颁历书为准，不论其天文依据如何：lunar-lite 对照的是该历史历书，而非现代天文。',
-        'checked_html': '只核对两个独立来源一致的月份；见<a href="#sources">资料来源</a>。',
+        'rule_html': '1912 年起，历法依规则推算（GB/T 33661-2017：每月以 UTC+8 的朔日为初一，冬至所在之月为十一月，从一个冬至月起到下一个冬至月之前若有十三个月，其中第一个没有中气的月为闰月），并对照<a href="https://www.hko.gov.hk/sc/gts/time/conversion.htm">香港天文台的历表</a>核对。1912 年以前，以当时所颁历书为准，不论其天文依据如何：lunar-lite 对照的是该历史历书，而非现代天文。',
+        'checked_html': '只核对两份数据初一相同的月份。1645 年以前两者源自同一部已出版的历表，可能有共同的错误；已知的勘误已作订正。见<a href="#sources">资料来源</a>。',
         'a_day_early': '早一天',
         'a_day_late': '晚一天',
         'numbered_differently': '月序不同',
@@ -161,7 +164,7 @@ TEXT = {
         'diff_head': ['初一', '历书月份', 'lunar-lite 当日', '差异'],
         'regimes_h': '其他政权的历法',
         'regimes_html': '中国分裂时，对立的政权各颁行自己的历，同一天在各历中可以是不同的日期。lunar-lite 只循一条主线：曹魏、晋及南朝（至陈亡，589），此后为隋、唐、五代、宋、元、明、清。这相当于 sanmiao 的 <code>cal_stream</code> 在 590-06-09 以前取 1，以后取 3。其余各历，见于 sanmiao 的其他 stream：',
-        'regimes_head': ['政权', 'sanmiao stream', '年份', '初一不同的月数', '月序不同的月数'],
+        'regimes_head': ['政权', 'sanmiao stream', '年份', '初一不同的月数', '初一相同、月序不同的月数'],
         'regime_summary': '{name}：{n} 个月',
         'regime_head': ['初一', '{name}的月份', '主线当日', 'lunar-lite 当日'],
         'sources_h': '资料来源',
