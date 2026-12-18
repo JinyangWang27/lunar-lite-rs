@@ -52,10 +52,14 @@ A change to lunar-lite's results shows up as a diff in
 `historical_months_differences.txt` or `snapshot_*.txt`: review it before
 committing.
 
-The [accuracy pages](https://jinyangwang27.github.io/lunar-lite-rs/) are built
-from these files with [Zensical](https://zensical.org/) by
-`uv run tools/historical-fixtures/pages.py <output dir>`, and
-redeployed by `.github/workflows/pages.yml` whenever they change on `main`.
+The [accuracy pages](https://jinyangwang27.github.io/lunar-lite-rs/) are
+Markdown in `docs/`, one [Zensical](https://zensical.org/) project per language
+(`docs/en.toml` with `docs/en/`, `docs/zh.toml` with `docs/zh/`). Numbers and
+tables computed from these files appear as placeholders such as
+`{{ disputed }}`. `uv run tools/historical-fixtures/pages.py <output dir>` fills
+them and builds both languages; it fails if a page uses a value that doesn't
+exist or a language leaves one out. `.github/workflows/pages.yml` redeploys the
+site whenever these files change on `main`.
 
 ### Four-pillar fixtures
 

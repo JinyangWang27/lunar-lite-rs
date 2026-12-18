@@ -1,0 +1,58 @@
+# The English site. Build both with
+#   uv run tools/historical-fixtures/pages.py OUT_DIR
+# which fills the {{ placeholders }} in en/ first.
+
+[project]
+site_name = "lunar-lite accuracy"
+site_url = "https://jinyangwang27.github.io/lunar-lite-rs/"
+repo_url = "https://github.com/JinyangWang27/lunar-lite-rs"
+docs_dir = "en"
+site_dir = "_site/en"
+copyright = "The historical data and their licences, including sanmiao's MIT notice: <a href=\"https://jinyangwang27.github.io/lunar-lite-rs/LICENSE-THIRD-PARTY.txt\">LICENSE-THIRD-PARTY</a>."
+nav = [
+  { "Overview" = "index.md" },
+  { "Hong Kong Observatory" = "hko.md" },
+  { "Historical calendar" = "historical.md" },
+  { "Other regimes" = "regimes.md" },
+  { "Sources" = "sources.md" },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "navigation.footer",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[[project.extra.alternate]]
+name = "English"
+link = "https://jinyangwang27.github.io/lunar-lite-rs/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "中文"
+link = "https://jinyangwang27.github.io/lunar-lite-rs/zh/"
+lang = "zh"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}

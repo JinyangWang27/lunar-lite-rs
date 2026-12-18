@@ -1,10 +1,11 @@
 name: Pages
 
-# Builds the accuracy pages from the committed fixtures; deploys from main.
+# Builds the accuracy pages from docs/ and the committed fixtures; deploys from main.
 on:
   push:
     branches: [main]
     paths: &paths
+      - docs/**
       - tests/fixtures/**
       - data/lunar_table/corrections.txt
       - LICENSE-THIRD-PARTY.md

@@ -1,0 +1,21 @@
+# 资料来源
+
+历史月份取自 [sanmiao](https://github.com/PotatoSinology/sanmiao)（MIT 许可，© 2025 Daniel Patrick Morgan），仅保留初一与月序都与[廖育栋的中国历法网站](https://ytliu0.github.io/ChineseCalendar/)相同的月份。改正朔的年份（新 9–23、景初 237–239、武周 690–700 及 762 年），廖育栋按建寅重新编排月序，故只比初一。1–1644 年两者都源自张培瑜《三千五百年历日天象》；廖育栋据已公开的约 40 处勘误作了订正。廖育栋的数据采用 GPL-3.0 许可，因此这里没有复制其中任何内容。
+
+## 勘误
+
+sanmiao 仍保留张培瑜表中的这些错误；核对时采用的是更正后的日期。
+
+| 农历月 | 初一 | 出处 |
+|---|---|---|
+{{ errata_rows }}
+
+## 各来源有分歧的月份
+
+有 {{ disputed }} 个月 sanmiao 与廖育栋的初一或月序不同，故未核对。其中 {{ disputed_agree }} 个月 lunar-lite 与 sanmiao 一致。两类分歧都已在 [issue #4](https://github.com/PotatoSinology/sanmiao/issues/4) 中报告给 sanmiao；在证明某一方正确之前，lunar-lite 保持原有结果。
+
+??? note "这 {{ disputed }} 个月"
+
+    | 初一（sanmiao） | 农历月（sanmiao） | 分歧 | lunar-lite 当日 | lunar-lite 是否与 sanmiao 一致 |
+    |---|---|---|---|---|
+    {{ disputed_rows }}

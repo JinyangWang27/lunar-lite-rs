@@ -2,18 +2,25 @@
 # requires-python = ">=3.11"
 # dependencies = ["zensical==0.1.7"]
 # ///
-"""Builds the accuracy pages (GitHub Pages) from the committed fixtures.
+"""Builds the accuracy pages (GitHub Pages).
 
     uv run tools/historical-fixtures/pages.py OUT_DIR
 
-Reads tests/fixtures/, data/lunar_table/corrections.txt and this folder's
-data/, writes Markdown pages in the words of pages_text.py, and builds them
-with Zensical: English in OUT_DIR, Chinese in OUT_DIR/zh. Needs no network
-once uv has installed Zensical.
+The words are in docs/: one Zensical project per language (docs/en.toml and
+docs/en/, docs/zh.toml and docs/zh/). Where a page shows something computed
+from the data, it has a placeholder such as `{{ disputed }}`. This script
+computes them from tests/fixtures/, data/lunar_table/corrections.txt and this
+folder's data/, fills them in a copy of docs/, and builds it with Zensical:
+English in OUT_DIR, Chinese in OUT_DIR/zh. Needs no network once uv has
+installed Zensical.
+
+A placeholder on a line of its own may hold several lines, such as a table's
+rows; they take the placeholder's indentation. Every language must use every
+value, and only those.
 """
 
 import bisect
-import json
+import re
 import shutil
 import subprocess
 import sys
@@ -22,15 +29,24 @@ from html import escape
 from pathlib import Path
 
 from generate import FIXTURES, REGIMES, SITE_DATA, label, parse_date
-from pages_text import TEXT
 
 ROOT = FIXTURES.parents[1]
-REPO = "https://github.com/JinyangWang27/lunar-lite-rs"
-SITE = "https://jinyangwang27.github.io/lunar-lite-rs/"
+DOCS = ROOT / "docs"
+LANGUAGES = {"en": "", "zh": "zh"}  # language -> folder under OUT_DIR
 
-# Lunar years of each period; pages_text.py has their headings and explanations.
-# The first period starts at lunar year 0, whose last month begins in 1 CE.
-PERIODS = [(0, 618), (619, 1280), (1281, 1644), (1645, 1911)]
+# Lunar years of each period, and the key of its placeholders. The first
+# period starts at lunar year 0, whose last month begins in 1 CE.
+PERIODS = {"0-618": (0, 618), "619-1280": (619, 1280),
+           "1281-1644": (1281, 1644), "1645-1911": (1645, 1911)}  # fmt: skip
+
+# The words that appear inside generated table cells.
+WORDS = {
+    "en": {"early": "a day early", "late": "a day late",
+           "label": "numbered differently", "first_day": "first day",
+           "number": "month number", "yes": "yes", "no": "no"},
+    "zh": {"early": "早一天", "late": "晚一天", "label": "月序不同",
+           "first_day": "初一", "number": "月序", "yes": "是", "no": "否"},
+}  # fmt: skip
 
 
 def rows(path: Path) -> list[tuple[list[str], str]]:
@@ -94,39 +110,24 @@ def cell(text: str) -> str:
     return escape(text).replace("|", "&#124;")
 
 
-def table(head: list[str], body: list[list[str]], indent: str = "") -> str:
-    lines = ["| " + " | ".join(cell(h) for h in head) + " |"]
-    lines.append("|" + "---|" * len(head))
-    lines += ["| " + " | ".join(cell(c) for c in r) + " |" for r in body]
-    return "\n".join(indent + line for line in lines) + "\n"
+def table_rows(body: list[list[str]]) -> str:
+    return "\n".join("| " + " | ".join(cell(c) for c in r) + " |" for r in body)
 
 
-def details(summary: str, head: list[str], body: list[list[str]]) -> str:
-    """A collapsed block (pymdownx.details) holding a table."""
-    return f'??? note "{cell(summary)}"\n\n' + table(head, body, indent="    ")
-
-
-def build(t: dict, lite: LunarLite) -> dict[str, str]:
-    """Markdown of each page, by file name, in the order of the navigation."""
-    pages = {}
+def values(words: dict[str, str], lite: LunarLite) -> dict[str, str]:
+    """Every placeholder's value, in one language's words."""
+    v = {}
 
     # Historical calendar, 1-1911.
     checked = rows(FIXTURES / "historical_months.csv")
-    diffs = []
+    diffs = []  # (year, first day, historical month, lunar-lite, kind)
     path = FIXTURES / "historical_months_differences.txt"
     for text in path.read_text(encoding="utf-8").splitlines():
-        if text.startswith("#"):
-            continue
-        fields, ours = text.split("  lunar-lite: ")
-        date, year, month, leap, kind = fields.split(",")
-        kind = {
-            "early": t["a_day_early"],
-            "late": t["a_day_late"],
-            "label": t["numbered_differently"],
-        }[kind]
-        diffs.append(
-            (int(year), date, label((int(year), int(month), leap == "1")), ours, kind)
-        )
+        if not text.startswith("#"):
+            fields, ours = text.split("  lunar-lite: ")
+            date, year, month, leap, kind = fields.split(",")
+            v_ = label((int(year), int(month), leap == "1"))
+            diffs.append((int(year), date, v_, ours, kind))
     # Self-check: the differences listed must be exactly the checked months
     # where lunar-lite's answer, from the snapshots, differs from the calendar.
     found = {d[1]: d[3] for d in diffs}
@@ -136,20 +137,15 @@ def build(t: dict, lite: LunarLite) -> dict[str, str]:
         if ours != label((int(year), int(month), leap == "1")):
             expected[date] = ours
     assert expected == found, set(expected.items()) ^ set(found.items())
-    summary, sections = [], []
-    kinds = (t["a_day_early"], t["a_day_late"], t["numbered_differently"])
-    for (first, last), (heading, why) in zip(PERIODS, t["periods"], strict=True):
-        n = sum(1 for (_, y, *_), _ in checked if first <= int(y) <= last)
+    for key, (first, last) in PERIODS.items():
         mine = [d for d in diffs if first <= d[0] <= last]
-        count = {k: sum(1 for d in mine if d[4] == k) for k in kinds}
-        summary.append(
-            [heading, f"{n:,}", f"{len(mine):,}", *(f"{c:,}" for c in count.values())]
+        v[f"checked:{key}"] = (
+            f"{sum(1 for (_, y, *_), _ in checked if first <= int(y) <= last):,}"
         )
-        sections.append(
-            f"## {heading}\n\n{cell(why)}\n\n"
-            + details(t["n_months"].format(n=f"{len(mine):,}"), t["diff_head"],
-                      [list(d[1:]) for d in mine])
-        )  # fmt: skip
+        v[f"differ:{key}"] = f"{len(mine):,}"
+        for kind in ("early", "late", "label"):
+            v[f"{kind}:{key}"] = f"{sum(1 for d in mine if d[4] == kind):,}"
+        v[f"diffs:{key}"] = table_rows([[d[1], d[2], d[3], words[d[4]]] for d in mine])
 
     # Hong Kong Observatory, 1901-2100.
     hko = rows(FIXTURES / "hko_lunar_months.csv")
@@ -159,59 +155,26 @@ def build(t: dict, lite: LunarLite) -> dict[str, str]:
         got = lite.on(parse_date(date))
         if got != want:
             hko_diffs.append([date, want, got])
-    summary.append([t["hko_h"], f"{len(hko):,}", f"{len(hko_diffs)}", "", "", ""])
-
-    pages["index.md"] = f"""# {t["h1"]}
-
-{t["intro_html"].format(repo=REPO)}
-
-## {t["summary_h"]}
-
-{cell(t["summary_p"])}
-
-{table(t["summary_head"], summary)}
-{t["rule_html"]}
-
-{t["checked_html"]}
-"""
-
+    v["hko_checked"] = f"{len(hko):,}"
+    v["hko_differ"] = f"{len(hko_diffs):,}"
+    v["hko_rows"] = table_rows(hko_diffs)
     corrections = []
-    for text in (
-        (ROOT / "data/lunar_table/corrections.txt")
-        .read_text(encoding="utf-8")
-        .splitlines()
-    ):
+    path = ROOT / "data/lunar_table/corrections.txt"
+    for text in path.read_text(encoding="utf-8").splitlines():
         data, _, model = text.partition("#")
         if data.strip():
             y, m, leap, day = data.split()
-            corrections.append(
-                [
-                    label((int(y), int(m), leap == "1")).removesuffix("/1"),
-                    day,
-                    model.strip(),
-                ]
-            )
-    url = f"{REPO}/blob/main/data/lunar_table/corrections.txt"
-    pages["hko.md"] = f"""# {t["hko_h"]}
-
-{table(t["hko_head"], hko_diffs)}
-{cell(t["hko_note"])}
-
-## {t["corrections_h"]}
-
-{t["corrections_html"].format(url=url)}
-
-{table(t["corrections_head"], corrections)}"""
-
-    pages["historical.md"] = f"# {t['historical_h']}\n\n" + "\n".join(sections)
+            month = label((int(y), int(m), leap == "1")).removesuffix("/1")
+            corrections.append([month, day, model.strip()])
+    v["corrections_rows"] = table_rows(corrections)
 
     # Other regimes.
     regimes = rows(SITE_DATA / "regimes.csv")
-    reg_rows, reg_sections = [], []
+    summary = []
     for name, stream, first, last in REGIMES:
         mine = [f for f, _ in regimes if f[0] == name]
         starts = sum(1 for f in mine if not f[5].endswith("/1"))
-        reg_rows.append(
+        summary.append(
             [
                 name,
                 str(stream),
@@ -220,106 +183,53 @@ def build(t: dict, lite: LunarLite) -> dict[str, str]:
                 f"{len(mine) - starts:,}",
             ]
         )
-        if mine:
-            body = [
-                [
-                    f[1],
-                    label((int(f[2]), int(f[3]), f[4] == "1")),
-                    f[5],
-                    lite.on(parse_date(f[1])),
-                ]
-                for f in mine
-            ]
-            head = [h.format(name=name) for h in t["regime_head"]]
-            title = t["regime_summary"].format(name=name, n=f"{len(mine):,}")
-            reg_sections.append(details(title, head, body))
-    pages["regimes.md"] = f"""# {t["regimes_h"]}
-
-{t["regimes_html"]}
-
-{table(t["regimes_head"], reg_rows)}
-""" + "\n".join(reg_sections)
+        v[f"months:{name}"] = f"{len(mine):,}"
+        v[f"rows:{name}"] = table_rows(
+            [[f[1], label((int(f[2]), int(f[3]), f[4] == "1")), f[5],
+              lite.on(parse_date(f[1]))] for f in mine]
+        )  # fmt: skip
+    v["regimes"] = table_rows(summary)
 
     # Where the sources disagree.
-    errata = [
-        [label((int(y), int(m), leap == "1")), date, c]
-        for (date, y, m, leap), c in checked
-        if c
-    ]
+    v["errata_rows"] = table_rows(
+        [[label((int(y), int(m), leap == "1")), date, c]
+         for (date, y, m, leap), c in checked if c]
+    )  # fmt: skip
     disputed = []
     for (date, y, m, leap, kind), _ in rows(SITE_DATA / "disputed.csv"):
-        v = label((int(y), int(m), leap == "1"))
+        theirs = label((int(y), int(m), leap == "1"))
         ours = lite.on(parse_date(date))
-        agrees = t["yes"] if ours == v else t["no"]
-        disputed.append([date, v, t["disputed_" + kind], ours, agrees])
-    agree = sum(1 for d in disputed if d[4] == t["yes"])
-    pages["sources.md"] = f"""# {t["sources_h"]}
-
-{t["sources_html"]}
-
-## {t["errata_h"]}
-
-{cell(t["errata_p"])}
-
-{table(t["errata_head"], errata)}
-## {t["disputed_h"]}
-
-{t["disputed_html"].format(n=len(disputed), agree=agree)}
-
-{details(t["n_months"].format(n=len(disputed)), t["disputed_head"], disputed)}"""
-    return pages
+        agrees = words["yes"] if ours == theirs else words["no"]
+        disputed.append([date, theirs, words[kind], ours, agrees])
+    v["disputed"] = f"{len(disputed):,}"
+    v["disputed_agree"] = f"{sum(1 for d in disputed if d[4] == words['yes']):,}"
+    v["disputed_rows"] = table_rows(disputed)
+    return v
 
 
-# Language -> folder under OUT_DIR.
-SITES = {"en": "", "zh": "zh"}
+PLACEHOLDER = re.compile(r"\{\{ (\S+) \}\}")
 
 
-def q(value: str) -> str:
-    """A TOML string: JSON strings are valid TOML basic strings."""
-    return json.dumps(value, ensure_ascii=False)
+def fill(text: str, v: dict[str, str], used: set[str]) -> str:
+    """Fills the placeholders of one page; a missing value is an error."""
 
+    def value(m: re.Match) -> str:
+        if m[1] not in v:
+            raise KeyError(f"no value for {{{{ {m[1]} }}}}")
+        used.add(m[1])
+        return v[m[1]]
 
-def config(t: dict, nav: list[tuple[str, str]], footer: str) -> str:
-    """zensical.toml for one language."""
-    lang = t["lang"].split("-")[0]
-    alternates = "".join(
-        f"\n[[project.extra.alternate]]\nname = {q(TEXT[code]['language_name'])}\n"
-        f"link = {q(SITE + folder + ('/' if folder else ''))}\nlang = {q(code)}\n"
-        for code, folder in SITES.items()
-    )
-    return f"""[project]
-site_name = {q(t["site_name"])}
-site_url = {q(SITE + SITES[lang] + ("/" if SITES[lang] else ""))}
-repo_url = {q(REPO)}
-docs_dir = "docs"
-site_dir = "site"
-copyright = {q(footer)}
-nav = [{", ".join("{ " + q(title) + " = " + q(file) + " }" for title, file in nav)}]
-
-[project.theme]
-language = {q(lang)}
-features = ["navigation.footer", "navigation.top", "navigation.tracking", "search.highlight", "toc.follow"]
-
-[[project.theme.palette]]
-media = "(prefers-color-scheme: light)"
-scheme = "default"
-toggle.icon = "lucide/sun"
-toggle.name = {q(t["dark_mode"])}
-
-[[project.theme.palette]]
-media = "(prefers-color-scheme: dark)"
-scheme = "slate"
-toggle.icon = "lucide/moon"
-toggle.name = {q(t["light_mode"])}
-{alternates}
-[project.markdown_extensions]
-admonition = {{}}
-attr_list = {{}}
-md_in_html = {{}}
-tables = {{}}
-toc.permalink = true
-pymdownx.details = {{}}
-"""
+    out = []
+    for line in text.split("\n"):
+        whole = PLACEHOLDER.fullmatch(line.strip())
+        if whole:  # Possibly several lines, each indented like the placeholder.
+            indent = line[: len(line) - len(line.lstrip())]
+            out += [indent + row for row in value(whole).split("\n")]
+        else:
+            new = PLACEHOLDER.sub(value, line)
+            assert "\n" not in new, f"a multi-line value inside a line: {line}"
+            out.append(new)
+    return "\n".join(out)
 
 
 def main() -> None:
@@ -328,22 +238,21 @@ def main() -> None:
     out = Path(sys.argv[1]).resolve()
     lite = LunarLite()
     with tempfile.TemporaryDirectory() as work:
-        for lang, folder in SITES.items():
-            t = TEXT[lang]
-            pages = build(t, lite)
-            docs = Path(work) / lang / "docs"
-            docs.mkdir(parents=True)
-            for name, text in pages.items():
-                (docs / name).write_text(text, encoding="utf-8")
-            nav = list(zip(t["nav"], pages, strict=True))
-            footer = t["footer_html"].format(licenses=f"{SITE}LICENSE-THIRD-PARTY.txt")
-            cfg = Path(work) / lang / "zensical.toml"
-            cfg.write_text(config(t, nav, footer), encoding="utf-8")
-            build_cmd = [sys.executable, "-m", "zensical", "build", "--strict"]
-            subprocess.run([*build_cmd, "-f", str(cfg)], check=True)
-            # Zensical builds inside its project; copy the site into place.
-            site = Path(work) / lang / "site"
-            shutil.copytree(site, out / folder, dirs_exist_ok=True)
+        project = Path(work) / "docs"
+        shutil.copytree(DOCS, project)
+        for lang, folder in LANGUAGES.items():
+            v, used = values(WORDS[lang], lite), set()
+            for page in sorted((project / lang).glob("**/*.md")):
+                page.write_text(
+                    fill(page.read_text(encoding="utf-8"), v, used), encoding="utf-8"
+                )
+            assert used == set(v), f"{lang} never shows {sorted(set(v) - used)}"
+            cfg = project / f"{lang}.toml"
+            subprocess.run(
+                [sys.executable, "-m", "zensical", "build", "--strict", "-f", str(cfg)],
+                check=True,
+            )
+            shutil.copytree(project / "_site" / lang, out / folder, dirs_exist_ok=True)
     # sanmiao's MIT licence asks for its notice to accompany the data.
     notices = (ROOT / "LICENSE-THIRD-PARTY.md").read_text(encoding="utf-8")
     (out / "LICENSE-THIRD-PARTY.txt").write_text(notices, encoding="utf-8")
