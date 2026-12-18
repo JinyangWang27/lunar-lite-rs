@@ -72,3 +72,42 @@
 .md-typeset .grid.cards a {
   text-decoration: none;
 }
+
+/* Home page: speed and size at a glance. */
+.md-typeset .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 2rem;
+  text-align: center;
+}
+
+.md-typeset .stats p {
+  display: contents;
+}
+
+.md-typeset .stats a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.md-typeset .stats a:hover {
+  background: color-mix(in srgb, var(--md-primary-fg-color) 8%, transparent);
+  color: inherit;
+}
+
+.md-typeset .stats strong {
+  color: var(--md-primary-fg-color);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset .stats span {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}

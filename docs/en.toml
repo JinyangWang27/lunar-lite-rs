@@ -12,6 +12,7 @@ copyright = "The historical data and their licences, including sanmiao's MIT not
 nav = [
   { "Home" = "index.md" },
   { "Quick start" = "quickstart.md" },
+  { "Speed and size" = "performance.md" },
   { "Accuracy" = [
     { "Overview" = "accuracy/index.md" },
     { "Hong Kong Observatory" = "accuracy/hko.md" },

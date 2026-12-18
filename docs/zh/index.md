@@ -14,6 +14,15 @@ hide: [navigation, toc]
 
 </div>
 
+<div class="stats" markdown>
+
+[<strong>7.4 ns</strong><span>一次公历转农历，1850–2150 年</span>](performance.md)
+[<strong>0.19 µs</strong><span>同样的转换，从 Python 调用</span>](performance.md)
+[<strong>2.4 KB</strong><span>原生程序增加的体积，只用查表</span>](performance.md)
+[<strong>17 KB</strong><span>WebAssembly 增加的体积，只用查表</span>](performance.md)
+
+</div>
+
 <div class="grid cards" markdown>
 
 -   :lucide-calendar-days: **[农历日期](quickstart.md)**

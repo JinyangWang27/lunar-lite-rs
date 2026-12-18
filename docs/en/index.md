@@ -14,6 +14,15 @@ dates in both directions, leap months, solar terms and the four pillars.
 
 </div>
 
+<div class="stats" markdown>
+
+[<strong>7.4 ns</strong><span>per conversion, 1850–2150</span>](performance.md)
+[<strong>0.19 µs</strong><span>per conversion, from Python</span>](performance.md)
+[<strong>2.4 KB</strong><span>added to a native binary, table-only</span>](performance.md)
+[<strong>17 KB</strong><span>added to WebAssembly, table-only</span>](performance.md)
+
+</div>
+
 <div class="grid cards" markdown>
 
 -   :lucide-calendar-days: **[Lunar dates](quickstart.md)**
