@@ -4,12 +4,15 @@
 TEXT = {
     "en": {
         "lang": "en",
-        "other_language": "中文",
-        "title": "lunar-lite: accuracy against published calendars",
+        "language_name": "English",
+        "site_name": "lunar-lite accuracy",
+        "nav": ["Overview", "Hong Kong Observatory", "Historical calendar", "Other regimes", "Sources"],
+        "dark_mode": "Switch to dark mode",
+        "light_mode": "Switch to light mode",
         "h1": "How accurate is lunar-lite?",
         "intro_html": (
             '<a href="{repo}">lunar-lite</a> converts between the Gregorian and Chinese '
-            "lunar calendars. This page lists every month where it disagrees with a "
+            "lunar calendars. This site lists every month where it disagrees with a "
             "published calendar, and why. Dates before 1582-10-15 are in the Julian "
             "calendar. Lunar dates are written year/month/day, with 闰 for a leap month."
         ),
@@ -43,7 +46,7 @@ TEXT = {
             "Only months where two datasets have the same first day are checked. "
             "Before 1645 both derive from the same published tables, so they can "
             "share an error; the known errata are corrected. See "
-            '<a href="#sources">Sources</a>.'
+            '<a href="sources/">Sources</a>.'
         ),
         "a_day_early": "a day early",
         "a_day_late": "a day late",
@@ -143,16 +146,19 @@ TEXT = {
     },
     "zh": {
         'lang': 'zh-Hans',
-        'other_language': 'English',
-        'title': 'lunar-lite：与公开历书的对照',
+        'language_name': '中文',
+        'site_name': 'lunar-lite 准确性',
+        'nav': ['概要', '香港天文台', '历史历书', '其他政权的历法', '资料来源'],
+        'dark_mode': '切换到深色模式',
+        'light_mode': '切换到浅色模式',
         'h1': 'lunar-lite 有多准？',
-        'intro_html': '<a href="{repo}">lunar-lite</a> 可在格里历与农历之间互相转换。本页列出所有与公开历书不一致的月份，并说明原因。1582-10-15 以前的日期用儒略历。农历日期按 年/月/日 书写，闰月在月份前加“闰”：例如 23/闰11/1 是 23 年闰十一月初一。',
+        'intro_html': '<a href="{repo}">lunar-lite</a> 可在格里历与农历之间互相转换。本站列出所有与公开历书不一致的月份，并说明原因。1582-10-15 以前的日期用儒略历。农历日期按 年/月/日 书写，闰月在月份前加“闰”：例如 23/闰11/1 是 23 年闰十一月初一。',
         'footer_html': '由 <a href="{repo}/tree/{commit}">{commit_short}</a> 经 <code>tools/historical-fixtures/pages.py</code> 生成。历史数据及其许可（含 sanmiao 的 MIT 许可声明）：<a href="{licenses}">LICENSE-THIRD-PARTY</a>。',
         'summary_h': '概要',
         'summary_p': 'lunar-lite 所得各农历月的初一，与公开历书的比较。',
         'summary_head': ['时期', '核对月数', '不一致', '早一天', '晚一天', '月序不同'],
         'rule_html': '1912 年起，历法依规则推算（GB/T 33661-2017：每月以 UTC+8 的朔日为初一，冬至所在之月为十一月，从一个冬至月起到下一个冬至月之前若有十三个月，其中第一个没有中气的月为闰月），并对照<a href="https://www.hko.gov.hk/sc/gts/time/conversion.htm">香港天文台的历表</a>核对。1912 年以前，以当时所颁历书为准，不论其天文依据如何：lunar-lite 对照的是该历史历书，而非现代天文。',
-        'checked_html': '只核对两份数据初一相同的月份。1645 年以前两者源自同一部已出版的历表，可能有共同的错误；已知的勘误已作订正。见<a href="#sources">资料来源</a>。',
+        'checked_html': '只核对两份数据初一相同的月份。1645 年以前两者源自同一部已出版的历表，可能有共同的错误；已知的勘误已作订正。见<a href="sources/">资料来源</a>。',
         'a_day_early': '早一天',
         'a_day_late': '晚一天',
         'numbered_differently': '月序不同',

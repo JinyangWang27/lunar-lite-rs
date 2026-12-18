@@ -1,18 +1,24 @@
 # /// script
 # requires-python = ">=3.11"
+# dependencies = ["zensical==0.1.7"]
 # ///
 """Builds the accuracy pages (GitHub Pages) from the committed fixtures.
 
     uv run tools/historical-fixtures/pages.py OUT_DIR
 
 Reads tests/fixtures/, data/lunar_table/corrections.txt and this folder's
-data/, and writes OUT_DIR/index.html (English) and OUT_DIR/zh/index.html
-(Chinese), in the words of pages_text.py. Needs no network.
+data/, writes Markdown pages in the words of pages_text.py, and builds them
+with Zensical: English in OUT_DIR, Chinese in OUT_DIR/zh. Needs no network
+once uv has installed Zensical.
 """
 
 import bisect
+import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 from html import escape
 from pathlib import Path
 
@@ -21,6 +27,7 @@ from pages_text import TEXT
 
 ROOT = FIXTURES.parents[1]
 REPO = "https://github.com/JinyangWang27/lunar-lite-rs"
+SITE = "https://jinyangwang27.github.io/lunar-lite-rs/"
 
 # Lunar years of each period; pages_text.py has their headings and explanations.
 # The first period starts at lunar year 0, whose last month begins in 1 CE.
@@ -84,22 +91,25 @@ class LunarLite:
         return label(v, j - start + 1)
 
 
-def table(head: list[str], body: list[list[str]]) -> str:
-    th = "".join(f"<th>{escape(h)}</th>" for h in head)
-    tr = "".join(
-        "<tr>" + "".join(f"<td>{escape(c)}</td>" for c in r) + "</tr>" for r in body
-    )
-    # The wrapper scrolls a wide table on its own on narrow screens.
-    table = f"<table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>"
-    return f'<div class="scroll">{table}</div>'
+def cell(text: str) -> str:
+    return escape(text).replace("|", "&#124;")
 
 
-def details(summary: str, inner: str) -> str:
-    return f"<details><summary>{escape(summary)}</summary>{inner}</details>"
+def table(head: list[str], body: list[list[str]], indent: str = "") -> str:
+    lines = ["| " + " | ".join(cell(h) for h in head) + " |"]
+    lines.append("|" + "---|" * len(head))
+    lines += ["| " + " | ".join(cell(c) for c in r) + " |" for r in body]
+    return "\n".join(indent + line for line in lines) + "\n"
 
 
-def build(t: dict, lite: LunarLite) -> str:
-    html = []
+def details(summary: str, head: list[str], body: list[list[str]]) -> str:
+    """A collapsed block (pymdownx.details) holding a table."""
+    return f'??? note "{cell(summary)}"\n\n' + table(head, body, indent="    ")
+
+
+def build(t: dict, lite: LunarLite) -> dict[str, str]:
+    """Markdown of each page, by file name, in the order of the navigation."""
+    pages = {}
 
     # Historical calendar, 1-1911.
     checked = rows(FIXTURES / "historical_months.csv")
@@ -134,9 +144,9 @@ def build(t: dict, lite: LunarLite) -> str:
             [heading, f"{n:,}", f"{len(mine):,}", *(f"{c:,}" for c in count.values())]
         )
         sections.append(
-            f"<h3>{escape(heading)}</h3><p>{escape(why)}</p>"
-            + details(t["n_months"].format(n=f"{len(mine):,}"),
-                      table(t["diff_head"], [list(d[1:]) for d in mine]))
+            f"## {heading}\n\n{cell(why)}\n\n"
+            + details(t["n_months"].format(n=f"{len(mine):,}"), t["diff_head"],
+                      [list(d[1:]) for d in mine])
         )  # fmt: skip
 
     # Hong Kong Observatory, 1901-2100.
@@ -147,28 +157,21 @@ def build(t: dict, lite: LunarLite) -> str:
         got = lite.on(parse_date(date))
         if got != want:
             hko_diffs.append([date, want, got])
-    summary.append(
-        [
-            t["hko_h"],
-            f"{len(hko):,}",
-            f"{len(hko_diffs)}",
-            "",
-            "",
-            "",
-        ]
-    )
+    summary.append([t["hko_h"], f"{len(hko):,}", f"{len(hko_diffs)}", "", "", ""])
 
-    html.append(f"""
-<h2>{escape(t["summary_h"])}</h2>
-<p>{escape(t["summary_p"])}</p>
+    pages["index.md"] = f"""# {t["h1"]}
+
+{t["intro_html"].format(repo=REPO)}
+
+## {t["summary_h"]}
+
+{cell(t["summary_p"])}
+
 {table(t["summary_head"], summary)}
-<p>{t["rule_html"]}</p>
-<p>{t["checked_html"]}</p>
+{t["rule_html"]}
 
-<h2>{escape(t["hko_h"])}</h2>
-{table(t["hko_head"], hko_diffs)}
-<p>{escape(t["hko_note"])}</p>
-""")
+{t["checked_html"]}
+"""
 
     corrections = []
     for text in (
@@ -186,13 +189,19 @@ def build(t: dict, lite: LunarLite) -> str:
                     model.strip(),
                 ]
             )
-    html.append(f"""
-<h3>{escape(t["corrections_h"])}</h3>
-<p>{t["corrections_html"].format(url=f"{REPO}/blob/main/data/lunar_table/corrections.txt")}</p>
-{table(t["corrections_head"], corrections)}
-""")
+    url = f"{REPO}/blob/main/data/lunar_table/corrections.txt"
+    pages["hko.md"] = f"""# {t["hko_h"]}
 
-    html.append(f"<h2>{escape(t['historical_h'])}</h2>" + "".join(sections))
+{table(t["hko_head"], hko_diffs)}
+{cell(t["hko_note"])}
+
+## {t["corrections_h"]}
+
+{t["corrections_html"].format(url=url)}
+
+{table(t["corrections_head"], corrections)}"""
+
+    pages["historical.md"] = f"# {t['historical_h']}\n\n" + "\n".join(sections)
 
     # Other regimes.
     regimes = rows(SITE_DATA / "regimes.csv")
@@ -221,13 +230,13 @@ def build(t: dict, lite: LunarLite) -> str:
             ]
             head = [h.format(name=name) for h in t["regime_head"]]
             title = t["regime_summary"].format(name=name, n=f"{len(mine):,}")
-            reg_sections.append(details(title, table(head, body)))
-    html.append(f"""
-<h2>{escape(t["regimes_h"])}</h2>
-<p>{t["regimes_html"]}</p>
+            reg_sections.append(details(title, head, body))
+    pages["regimes.md"] = f"""# {t["regimes_h"]}
+
+{t["regimes_html"]}
+
 {table(t["regimes_head"], reg_rows)}
-{"".join(reg_sections)}
-""")
+""" + "\n".join(reg_sections)
 
     # Where the sources disagree.
     errata = [
@@ -242,95 +251,106 @@ def build(t: dict, lite: LunarLite) -> str:
         agrees = t["yes"] if ours == v else t["no"]
         disputed.append([date, v, t["disputed_" + kind], ours, agrees])
     agree = sum(1 for d in disputed if d[4] == t["yes"])
-    html.append(f"""
-<h2 id="sources">{escape(t["sources_h"])}</h2>
-<p>{t["sources_html"]}</p>
+    pages["sources.md"] = f"""# {t["sources_h"]}
 
-<h3>{escape(t["errata_h"])}</h3>
-<p>{escape(t["errata_p"])}</p>
+{t["sources_html"]}
+
+## {t["errata_h"]}
+
+{cell(t["errata_p"])}
+
 {table(t["errata_head"], errata)}
+## {t["disputed_h"]}
 
-<h3>{escape(t["disputed_h"])}</h3>
-<p>{t["disputed_html"].format(n=len(disputed), agree=agree)}</p>
-{details(t["n_months"].format(n=len(disputed)), table(t["disputed_head"], disputed))}
-""")  # fmt: skip
-    return "\n".join(html)
+{t["disputed_html"].format(n=len(disputed), agree=agree)}
+
+{details(t["n_months"].format(n=len(disputed)), t["disputed_head"], disputed)}"""
+    return pages
 
 
-PAGE = """<!DOCTYPE html>
-<html lang="{lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<link rel="alternate" hreflang="{other_lang}" href="{other_href}">
-<style>
-body {{ font: 16px/1.6 system-ui, sans-serif; max-width: 62rem; margin: 2rem auto; padding: 0 1rem; color: #1f2328; }}
-table {{ border-collapse: collapse; margin: 1rem 0; font-variant-numeric: tabular-nums; }}
-th, td {{ border-bottom: 1px solid #d0d7de; padding: .25rem .75rem; text-align: left; }}
-tbody tr:nth-child(even) {{ background: #f6f8fa; }}
-summary {{ cursor: pointer; font-weight: 600; }}
-nav {{ text-align: right; }}
-details {{ margin: .5rem 0 1.5rem; }}
-.scroll {{ overflow-x: auto; }}
-footer {{ margin-top: 3rem; color: #59636e; font-size: .875rem; }}
-@media (prefers-color-scheme: dark) {{
-  body {{ background: #0d1117; color: #e6edf3; }}
-  th, td {{ border-color: #30363d; }}
-  tbody tr:nth-child(even) {{ background: #161b22; }}
-  a {{ color: #58a6ff; }}
-  footer {{ color: #9198a1; }}
-}}
-</style>
-</head>
-<body>
-<nav><a href="{other_href}" hreflang="{other_lang}" lang="{other_lang}">{other_language}</a></nav>
-<h1>{h1}</h1>
-<p>{intro}</p>
-{body}
-<footer>{footer}</footer>
-</body>
-</html>
+# Language -> folder under OUT_DIR.
+SITES = {"en": "", "zh": "zh"}
+
+
+def q(value: str) -> str:
+    """A TOML string: JSON strings are valid TOML basic strings."""
+    return json.dumps(value, ensure_ascii=False)
+
+
+def config(t: dict, nav: list[tuple[str, str]], footer: str) -> str:
+    """zensical.toml for one language."""
+    lang = t["lang"].split("-")[0]
+    alternates = "".join(
+        f"\n[[project.extra.alternate]]\nname = {q(TEXT[code]['language_name'])}\n"
+        f"link = {q(SITE + folder + ('/' if folder else ''))}\nlang = {q(code)}\n"
+        for code, folder in SITES.items()
+    )
+    return f"""[project]
+site_name = {q(t["site_name"])}
+site_url = {q(SITE + SITES[lang] + ("/" if SITES[lang] else ""))}
+repo_url = {q(REPO)}
+docs_dir = "docs"
+site_dir = "site"
+copyright = {q(footer)}
+nav = [{", ".join("{ " + q(title) + " = " + q(file) + " }" for title, file in nav)}]
+
+[project.theme]
+language = {q(lang)}
+features = ["navigation.footer", "navigation.top", "navigation.tracking", "search.highlight", "toc.follow"]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = {q(t["dark_mode"])}
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = {q(t["light_mode"])}
+{alternates}
+[project.markdown_extensions]
+admonition = {{}}
+attr_list = {{}}
+md_in_html = {{}}
+tables = {{}}
+toc.permalink = true
+pymdownx.details = {{}}
 """
-
-
-# Language -> (output folder, link to the other language's page, link to the
-# site root).
-PAGES = {"en": ("", "zh/", ""), "zh": ("zh", "../", "../")}
 
 
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit(__doc__)
+    out = Path(sys.argv[1]).resolve()
     commit = os.environ.get("GITHUB_SHA", "main")
     lite = LunarLite()
-    # sanmiao's MIT licence asks for its notice to accompany the data.
-    root = Path(sys.argv[1])
-    root.mkdir(parents=True, exist_ok=True)
-    notices = (ROOT / "LICENSE-THIRD-PARTY.md").read_text(encoding="utf-8")
-    (root / "LICENSE-THIRD-PARTY.txt").write_text(notices, encoding="utf-8")
-    for lang, (folder, other_href, home) in PAGES.items():
-        t = TEXT[lang]
-        other = next(code for code in PAGES if code != lang)
-        page = PAGE.format(
-            lang=t["lang"],
-            title=escape(t["title"]),
-            other_lang=TEXT[other]["lang"],
-            other_href=other_href,
-            other_language=escape(t["other_language"]),
-            h1=escape(t["h1"]),
-            intro=t["intro_html"].format(repo=REPO),
-            body=build(t, lite),
-            footer=t["footer_html"].format(
+    with tempfile.TemporaryDirectory() as work:
+        for lang, folder in SITES.items():
+            t = TEXT[lang]
+            pages = build(t, lite)
+            docs = Path(work) / lang / "docs"
+            docs.mkdir(parents=True)
+            for name, text in pages.items():
+                (docs / name).write_text(text, encoding="utf-8")
+            nav = list(zip(t["nav"], pages, strict=True))
+            footer = t["footer_html"].format(
                 repo=REPO,
                 commit=commit,
                 commit_short=commit[:7],
-                licenses=f"{home}LICENSE-THIRD-PARTY.txt",
-            ),
-        )
-        out = root / folder
-        out.mkdir(parents=True, exist_ok=True)
-        (out / "index.html").write_text(page, encoding="utf-8")
+                licenses=f"{SITE}LICENSE-THIRD-PARTY.txt",
+            )
+            cfg = Path(work) / lang / "zensical.toml"
+            cfg.write_text(config(t, nav, footer), encoding="utf-8")
+            build_cmd = [sys.executable, "-m", "zensical", "build", "--strict"]
+            subprocess.run([*build_cmd, "-f", str(cfg)], check=True)
+            # Zensical builds inside its project; copy the site into place.
+            site = Path(work) / lang / "site"
+            shutil.copytree(site, out / folder, dirs_exist_ok=True)
+    # sanmiao's MIT licence asks for its notice to accompany the data.
+    notices = (ROOT / "LICENSE-THIRD-PARTY.md").read_text(encoding="utf-8")
+    (out / "LICENSE-THIRD-PARTY.txt").write_text(notices, encoding="utf-8")
 
 
 if __name__ == "__main__":
