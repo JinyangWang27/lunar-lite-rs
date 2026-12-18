@@ -75,19 +75,45 @@ fn months() -> &'static [(i64, i64, LunarDate)] {
     })
 }
 
-/// The snapshot records each month's first day and length; `lunar_to_solar`
-/// must agree on the month's last day too.
+/// The snapshot pins each year's New Year and month lengths, so every
+/// month's first day follows from them: `lunar_to_solar` must put the first
+/// and last day of every month there. Years whose New Year falls before solar
+/// year 1 are skipped.
 #[test]
-fn last_day_of_every_month_converts_to_first_day_plus_length() {
-    for &(first, days, month) in months() {
-        let last = LunarDate {
-            day: days as u8,
-            ..month
+fn every_month_starts_where_its_year_and_lengths_put_it() {
+    for year in -1..=9999 {
+        let leap = leap_month(year).unwrap();
+        let new_year = LunarDate {
+            year,
+            month: 1,
+            day: 1,
+            is_leap_month: false,
         };
-        match lunar_to_solar(last) {
-            Ok(day) => assert_eq!(jdn(day), first + days - 1, "{last:?}"),
-            // Only the last months of lunar year 9999 end after solar year 9999.
-            Err(_) => assert_eq!(last.year, 9999, "{last:?}"),
+        let Ok(day) = lunar_to_solar(new_year) else {
+            continue;
+        };
+        let mut start = jdn(day);
+        for month in 1..=12u8 {
+            for is_leap_month in [false, true] {
+                if is_leap_month && leap != Some(month) {
+                    continue;
+                }
+                let days = lunar_month_days(year, month, is_leap_month).unwrap();
+                for day in [1, days] {
+                    let date = LunarDate {
+                        year,
+                        month,
+                        day,
+                        is_leap_month,
+                    };
+                    match lunar_to_solar(date) {
+                        Ok(solar) => assert_eq!(jdn(solar), start + day as i64 - 1, "{date:?}"),
+                        // Only the last months of lunar year 9999 end after solar year 9999.
+                        Err(_) => assert_eq!(year, 9999, "{date:?}"),
+                    }
+                }
+                start += days as i64;
+            }
         }
     }
 }
@@ -129,7 +155,7 @@ fn lunar_years() {
 fn solar_terms() {
     let mut out = String::from(
         "# Exact solar-term times (UTC+8) as lunar-lite computes them, for every\n\
-         # 37th year from 1, every 3rd year from 1850 to 2150, and 9999. Generated\n\
+         # 37th year from 1, every year from 1850 to 2150, and 9999. Generated\n\
          # by tests/snapshot.rs; do not edit by hand.\n\
          #\n\
          # Columns: year, then the 24 terms from 小寒 to 冬至 as\n\
@@ -137,7 +163,7 @@ fn solar_terms() {
     );
     let mut years: Vec<i32> = (1..=9999)
         .step_by(37)
-        .chain((1850..=2150).step_by(3))
+        .chain(1850..=2150)
         .chain([9999])
         .collect();
     years.sort();
