@@ -53,7 +53,7 @@ A change to lunar-lite's results shows up as a diff in
 committing.
 
 The [accuracy pages](https://jinyangwang27.github.io/lunar-lite-rs/) are built
-from these files by `uv run tools/historical-fixtures/site.py <output dir>`, and
+from these files by `uv run tools/historical-fixtures/pages.py <output dir>`, and
 redeployed by `.github/workflows/pages.yml` whenever they change on `main`.
 
 ### Four-pillar fixtures

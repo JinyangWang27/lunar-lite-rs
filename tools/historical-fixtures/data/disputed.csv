@@ -4,7 +4,6 @@
 # tools/historical-fixtures/generate.py.
 #
 # first_day,lunar_year,month,leap
-0001-01-14,0,12,0
 0084-04-24,84,3,0
 0084-06-22,84,5,0
 0084-08-20,84,7,0

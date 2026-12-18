@@ -1,4 +1,4 @@
-"""The words of the accuracy pages, by language. site.py fills the
+"""The words of the accuracy pages, by language. pages.py fills the
 {placeholders}; values ending in _html are HTML, the rest plain text."""
 
 TEXT = {
@@ -15,7 +15,7 @@ TEXT = {
         ),
         "footer_html": (
             'Generated from <a href="{repo}/tree/{commit}">{commit_short}</a> by '
-            "<code>tools/historical-fixtures/site.py</code>. The historical data and "
+            "<code>tools/historical-fixtures/pages.py</code>. The historical data and "
             'their licences, including sanmiao\'s MIT notice: <a href="{licenses}">'
             "LICENSE-THIRD-PARTY</a>."
         ),
@@ -145,7 +145,7 @@ TEXT = {
         'title': 'lunar-lite：与公开历书的对照',
         'h1': 'lunar-lite 有多准？',
         'intro_html': '<a href="{repo}">lunar-lite</a> 可在格里历与农历之间互相转换。本页列出所有与公开历书不一致的月份，并说明原因。1582-10-15 以前的日期用儒略历。农历日期按 年/月/日 书写，闰月在月份前加“闰”：例如 23/闰11/1 是 23 年闰十一月初一。',
-        'footer_html': '由 <a href="{repo}/tree/{commit}">{commit_short}</a> 经 <code>tools/historical-fixtures/site.py</code> 生成。历史数据及其许可（含 sanmiao 的 MIT 许可声明）：<a href="{licenses}">LICENSE-THIRD-PARTY</a>。',
+        'footer_html': '由 <a href="{repo}/tree/{commit}">{commit_short}</a> 经 <code>tools/historical-fixtures/pages.py</code> 生成。历史数据及其许可（含 sanmiao 的 MIT 许可声明）：<a href="{licenses}">LICENSE-THIRD-PARTY</a>。',
         'summary_h': '概要',
         'summary_p': 'lunar-lite 所得各农历月的初一，与公开历书的比较。',
         'summary_head': ['时期', '核对月数', '不一致', '早一天', '晚一天', '月序不同'],

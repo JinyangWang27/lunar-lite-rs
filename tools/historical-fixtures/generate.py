@@ -14,7 +14,7 @@ Downloads into CACHE_DIR (reused on later runs) and writes:
   ChineseCalendar agrees with, plus eight months corrected from published
   errata (see ERRATA).
 - data/regimes.csv and data/disputed.csv, next to this script, for the
-  accuracy pages that site.py builds.
+  accuracy pages that pages.py builds.
 
 Liu's data is GPL-3.0, so none of it is written out: it only decides which of
 sanmiao's months are kept. The output is deterministic.

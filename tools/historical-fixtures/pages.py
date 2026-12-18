@@ -3,11 +3,11 @@
 # ///
 """Builds the accuracy pages (GitHub Pages) from the committed fixtures.
 
-    uv run tools/historical-fixtures/site.py OUT_DIR
+    uv run tools/historical-fixtures/pages.py OUT_DIR
 
 Reads tests/fixtures/, data/lunar_table/corrections.txt and this folder's
 data/, and writes OUT_DIR/index.html (English) and OUT_DIR/zh/index.html
-(Chinese), in the words of site_text.py. Needs no network.
+(Chinese), in the words of pages_text.py. Needs no network.
 """
 
 import bisect
@@ -17,12 +17,12 @@ from html import escape
 from pathlib import Path
 
 from generate import FIXTURES, REGIMES, SITE_DATA, label, parse_date
-from site_text import TEXT
+from pages_text import TEXT
 
 ROOT = FIXTURES.parents[1]
 REPO = "https://github.com/JinyangWang27/lunar-lite-rs"
 
-# Lunar years of each period; site_text.py has their headings and explanations.
+# Lunar years of each period; pages_text.py has their headings and explanations.
 PERIODS = [(1, 618), (619, 1280), (1281, 1644), (1645, 1911)]
 
 
@@ -40,15 +40,26 @@ class LunarLite:
     """lunar-lite's solar-to-lunar answers, from its committed snapshots."""
 
     def __init__(self) -> None:
-        self.months = []  # (first day, days, (year, month, leap))
+        years = []  # (year, leap month, New Year or None, month lengths)
         for text in (FIXTURES / "snapshot_lunar_years.txt").read_text().splitlines():
-            f = text.split()
-            if text.startswith("#") or f[1] == "-":
-                continue
-            year, leap, j = int(f[0]), int(f[2]), parse_date(f[1])
+            if not text.startswith("#"):
+                f = text.split()
+                new_year = None if f[1] == "-" else parse_date(f[1])
+                years.append((int(f[0]), int(f[2]), new_year, list(map(int, f[3:]))))
+        # A New Year before solar year 1 is recorded as `-`: count back from
+        # the next one, so the first weeks of 1 CE have their months.
+        next_new_year = None
+        for k in reversed(range(len(years))):
+            year, leap, new_year, lengths = years[k]
+            if new_year is None:
+                new_year = next_new_year - sum(lengths)
+                years[k] = (year, leap, new_year, lengths)
+            next_new_year = new_year
+        self.months = []  # (first day, days, (year, month, leap))
+        for year, leap, j, lengths in years:
             labels = [(year, m, is_leap) for m in range(1, 13) for is_leap in (False, True)
                       if not is_leap or m == leap]  # fmt: skip
-            for v, days in zip(labels, map(int, f[3:]), strict=True):
+            for v, days in zip(labels, lengths, strict=True):
                 self.months.append((j, days, v))
                 j += days
         self.months.sort()
@@ -65,7 +76,9 @@ class LunarLite:
         """lunar-lite's lunar date for the day j, like `23/闰11/1`."""
         if j in self.exceptions:
             return self.exceptions[j]
-        start, days, v = self.months[bisect.bisect_right(self.starts, j) - 1]
+        i = bisect.bisect_right(self.starts, j) - 1
+        assert i >= 0, j
+        start, days, v = self.months[i]
         assert j < start + days, j
         return label(v, j - start + 1)
 
@@ -104,6 +117,12 @@ def build(t: dict, lite: LunarLite) -> str:
         diffs.append(
             (int(year), date, label((int(year), int(month), leap == "1")), ours, kind)
         )
+    # Self-check: lunar-lite's answers from the snapshots must match what
+    # tests/historical_calendar.rs found on every checked first day.
+    found = {d[1]: d[3] for d in diffs}
+    for (date, year, month, leap), _ in checked:
+        want = found.get(date, label((int(year), int(month), leap == "1")))
+        assert lite.on(parse_date(date)) == want, date
     summary, sections = [], []
     kinds = (t["a_day_early"], t["a_day_late"], t["numbered_differently"])
     for (first, last), (heading, why) in zip(PERIODS, t["periods"], strict=True):
