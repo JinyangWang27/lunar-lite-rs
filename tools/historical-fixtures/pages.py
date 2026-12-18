@@ -14,7 +14,6 @@ once uv has installed Zensical.
 
 import bisect
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -324,7 +323,6 @@ def main() -> None:
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     out = Path(sys.argv[1]).resolve()
-    commit = os.environ.get("GITHUB_SHA", "main")
     lite = LunarLite()
     with tempfile.TemporaryDirectory() as work:
         for lang, folder in SITES.items():
@@ -335,12 +333,7 @@ def main() -> None:
             for name, text in pages.items():
                 (docs / name).write_text(text, encoding="utf-8")
             nav = list(zip(t["nav"], pages, strict=True))
-            footer = t["footer_html"].format(
-                repo=REPO,
-                commit=commit,
-                commit_short=commit[:7],
-                licenses=f"{SITE}LICENSE-THIRD-PARTY.txt",
-            )
+            footer = t["footer_html"].format(licenses=f"{SITE}LICENSE-THIRD-PARTY.txt")
             cfg = Path(work) / lang / "zensical.toml"
             cfg.write_text(config(t, nav, footer), encoding="utf-8")
             build_cmd = [sys.executable, "-m", "zensical", "build", "--strict"]
