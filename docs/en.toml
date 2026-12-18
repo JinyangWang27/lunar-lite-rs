@@ -3,23 +3,31 @@
 # which fills the {{ placeholders }} in en/ first.
 
 [project]
-site_name = "lunar-lite accuracy"
+site_name = "lunar-lite"
 site_url = "https://jinyangwang27.github.io/lunar-lite-rs/"
 repo_url = "https://github.com/JinyangWang27/lunar-lite-rs"
 docs_dir = "en"
 site_dir = "_site/en"
 copyright = "The historical data and their licences, including sanmiao's MIT notice: <a href=\"https://jinyangwang27.github.io/lunar-lite-rs/LICENSE-THIRD-PARTY.txt\">LICENSE-THIRD-PARTY</a>."
 nav = [
-  { "Overview" = "index.md" },
-  { "Hong Kong Observatory" = "hko.md" },
-  { "Historical calendar" = "historical.md" },
-  { "Other regimes" = "regimes.md" },
-  { "Sources" = "sources.md" },
+  { "Home" = "index.md" },
+  { "Quick start" = "quickstart.md" },
+  { "Speed and size" = "performance.md" },
+  { "Accuracy" = [
+    { "Overview" = "accuracy/index.md" },
+    { "Hong Kong Observatory" = "accuracy/hko.md" },
+    { "Historical calendar" = "accuracy/historical.md" },
+    { "Other regimes" = "accuracy/regimes.md" },
+    { "Sources" = "accuracy/sources.md" },
+  ] },
+  { "API" = "https://docs.rs/lunar-lite" },
 ]
+extra_css = ["stylesheets/lunar-lite.css"]
 
 [project.theme]
 language = "en"
 features = [
+  "navigation.tabs",
   "navigation.footer",
   "navigation.top",
   "navigation.tracking",
@@ -30,12 +38,16 @@ features = [
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to light mode"
 
@@ -56,3 +68,5 @@ md_in_html = {}
 tables = {}
 toc.permalink = true
 pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"

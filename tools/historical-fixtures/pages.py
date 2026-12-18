@@ -7,7 +7,7 @@
     uv run tools/historical-fixtures/pages.py OUT_DIR
 
 The words are in docs/: one Zensical project per language (docs/en.toml and
-docs/en/, docs/zh.toml and docs/zh/). Where a page shows something computed
+docs/en/, docs/zh.toml and docs/zh/), sharing docs/stylesheets/. Where a page shows something computed
 from the data, it has a placeholder such as `{{ disputed }}`. This script
 computes them from tests/fixtures/, data/lunar_table/corrections.txt and this
 folder's data/, fills them in a copy of docs/, and builds it with Zensical:
@@ -251,6 +251,8 @@ def main() -> None:
         project = Path(work) / "docs"
         shutil.copytree(DOCS, project)
         for lang, folder in LANGUAGES.items():
+            # Zensical serves files only from a language's own docs_dir.
+            shutil.copytree(project / "stylesheets", project / lang / "stylesheets")
             v, used = values(WORDS[lang], lite), set()
             for page in sorted((project / lang).glob("**/*.md")):
                 page.write_text(

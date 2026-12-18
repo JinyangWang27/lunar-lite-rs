@@ -36,7 +36,7 @@ assert_eq!(lunar_to_solar(lunar).unwrap(), solar);
 cargo add lunar-lite
 ```
 
-如果只需要转换 1850–2150 年的日期，例如用在输入法或日历组件里，可以关闭默认特性，只用查表：
+如果只需要转换农历 1850–2150 年（公历 1850-02-12 至 2151-02-15）的日期，例如用在输入法或日历组件里，可以关闭默认特性，只用查表：
 
 ```toml
 [dependencies]
@@ -45,7 +45,7 @@ lunar-lite = { version = "2", default-features = false }
 
 | | 默认 | 只用查表 |
 |---|---|---|
-| 日期转换 | 公历 1–9999 年 | 农历 1850–2150 年 |
+| 日期转换 | 公历 1–9999 年 | 农历 1850–2150 年（公历 1850-02-12 至 2151-02-15） |
 | 闰月、干支纪年、时辰 | ✓ | ✓ |
 | 四柱、精确立春时刻 | ✓ | – |
 | 原生程序增加的体积¹ | 100 KB | 2.4 KB |
@@ -182,7 +182,7 @@ solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正�
 
 ## 准确性与范围
 
-[准确性页面](https://jinyangwang27.github.io/lunar-lite-rs/zh/)列出 lunar-lite 与公开历书不一致的每一个月及其可能原因，以及各来源之间、各政权历法之间的分歧。
+[准确性页面](https://jinyangwang27.github.io/lunar-lite-rs/zh/accuracy/)列出 lunar-lite 与公开历书不一致的每一个月及其可能原因，以及各来源之间、各政权历法之间的分歧。
 
 | 时期 | 结果从哪里来 |
 |---|---|

@@ -44,8 +44,9 @@ assert_eq!(lunar_to_solar(lunar).unwrap(), solar);
 cargo add lunar-lite
 ```
 
-If you only convert dates between 1850 and 2150, as an input method or a
-calendar widget does, use the table-only build:
+If you only convert dates in lunar years 1850–2150 (solar dates 1850-02-12 to
+2151-02-15), as an input method or a calendar widget does, use the table-only
+build:
 
 ```toml
 [dependencies]
@@ -54,7 +55,7 @@ lunar-lite = { version = "2", default-features = false }
 
 | | Default | Table-only |
 |---|---|---|
-| Date conversion | solar years 1–9999 | lunar years 1850–2150 |
+| Date conversion | solar years 1–9999 | lunar years 1850–2150 (1850-02-12 to 2151-02-15) |
 | Leap months, stem-branch years, 时辰 | ✓ | ✓ |
 | Four pillars, exact 立春 time | ✓ | – |
 | Added to a native binary¹ | 100 KB | 2.4 KB |
@@ -216,7 +217,7 @@ solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正�
 
 ## Accuracy and range
 
-The [accuracy pages](https://jinyangwang27.github.io/lunar-lite-rs/) list every
+The [accuracy pages](https://jinyangwang27.github.io/lunar-lite-rs/accuracy/) list every
 month where lunar-lite differs from a published calendar, with the likely
 reason, and where the sources and the calendars of rival regimes disagree.
 

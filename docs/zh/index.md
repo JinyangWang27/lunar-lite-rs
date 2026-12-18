@@ -1,19 +1,53 @@
-# lunar-lite 有多准？
+---
+hide: [navigation, toc]
+---
 
-[lunar-lite](https://github.com/JinyangWang27/lunar-lite-rs) 可在格里历与农历之间互相转换。本站列出所有与公开历书不一致的月份，并说明原因。1582-10-15 以前的日期用儒略历。农历日期按 年/月/日 书写，闰月在月份前加“闰”：例如 23/闰11/1 是 23 年闰十一月初一。
+<div class="hero" markdown>
 
-## 概要
+# lunar-lite
 
-lunar-lite 所得各农历月的初一，与公开历书的比较。
+面向 Rust 与 Python 的农历库：<br>
+公历农历双向转换、闰月、节气与四柱。
 
-| 时期 | 核对月数 | 不一致 | 早一天 | 晚一天 | 月序不同 |
-|---|---|---|---|---|---|
-| 1–618：汉至隋 | {{ checked:0-618 }} | {{ differ:0-618 }} | {{ early:0-618 }} | {{ late:0-618 }} | {{ label:0-618 }} |
-| 619–1280：唐至宋 | {{ checked:619-1280 }} | {{ differ:619-1280 }} | {{ early:619-1280 }} | {{ late:619-1280 }} | {{ label:619-1280 }} |
-| 1281–1644：元、明 | {{ checked:1281-1644 }} | {{ differ:1281-1644 }} | {{ early:1281-1644 }} | {{ late:1281-1644 }} | {{ label:1281-1644 }} |
-| 1645–1911：清 | {{ checked:1645-1911 }} | {{ differ:1645-1911 }} | {{ early:1645-1911 }} | {{ late:1645-1911 }} | {{ label:1645-1911 }} |
-| 1901–2100：香港天文台 | {{ hko_checked }} | {{ hko_differ }} | | | |
+[快速开始](quickstart.md){ .md-button .md-button--primary }
+[GitHub](https://github.com/JinyangWang27/lunar-lite-rs){ .md-button }
 
-1912 年起，历法依规则推算（GB/T 33661-2017：每月以 UTC+8 的朔日为初一，冬至所在之月为十一月，从一个冬至月起到下一个冬至月之前若有十三个月，其中第一个没有中气的月为闰月），并对照[香港天文台的历表](https://www.hko.gov.hk/sc/gts/time/conversion.htm)核对。1912 年以前，以当时所颁历书为准，不论其天文依据如何：lunar-lite 对照的是该历史历书，而非现代天文。
+</div>
 
-只核对两份数据初一和月序都相同的月份；改正朔的年份只比初一。1645 年以前两者源自同一部已出版的历表，可能有共同的错误；已知的勘误已作订正。见[资料来源](sources.md)。
+<div class="stats" markdown>
+
+[<strong>7.4 ns</strong><span>一次公历转农历，1850–2150 年</span>](performance.md)
+[<strong>0.19 µs</strong><span>同样的转换，从 Python 调用</span>](performance.md)
+[<strong>2.4 KB</strong><span>原生程序增加的体积，只用查表</span>](performance.md)
+[<strong>17 KB</strong><span>WebAssembly 增加的体积，只用查表</span>](performance.md)
+
+</div>
+
+<div class="grid cards" markdown>
+
+-   :lucide-calendar-days: **[农历日期](quickstart.md)**
+
+    ---
+
+    公元 1 至 9999 年的任意一天都能转成农历，也能转回公历，闰月也在内；1582-10-15
+    以前用儒略历。1850 至 2150 年之间，一次转换只需几纳秒。
+
+-   :lucide-sun: **[节气](https://docs.rs/lunar-lite/latest/lunar_lite/enum.SolarTerm.html)**
+
+    ---
+
+    二十四节气各自的交节时刻，精确到秒，用北京时间。
+
+-   :lucide-orbit: **[干支与四柱](https://docs.rs/lunar-lite)**
+
+    ---
+
+    干支纪年、钟点对应的时辰，以及任意时刻的四柱（八字）。
+
+-   :lucide-badge-check: **[对照公开历书核对](accuracy/index.md)**
+
+    ---
+
+    凡与香港天文台或历史历书不一致的月份都逐一列出，并说明原因。
+
+</div>
