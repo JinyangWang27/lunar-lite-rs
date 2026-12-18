@@ -75,7 +75,9 @@ def table(head: list[str], body: list[list[str]]) -> str:
     tr = "".join(
         "<tr>" + "".join(f"<td>{escape(c)}</td>" for c in r) + "</tr>" for r in body
     )
-    return f"<table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>"
+    # The wrapper scrolls a wide table on its own on narrow screens.
+    table = f"<table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>"
+    return f'<div class="scroll">{table}</div>'
 
 
 def details(summary: str, inner: str) -> str:
@@ -249,6 +251,7 @@ tbody tr:nth-child(even) {{ background: #f6f8fa; }}
 summary {{ cursor: pointer; font-weight: 600; }}
 nav {{ text-align: right; }}
 details {{ margin: .5rem 0 1.5rem; }}
+.scroll {{ overflow-x: auto; }}
 footer {{ margin-top: 3rem; color: #59636e; font-size: .875rem; }}
 @media (prefers-color-scheme: dark) {{
   body {{ background: #0d1117; color: #e6edf3; }}
@@ -270,8 +273,9 @@ footer {{ margin-top: 3rem; color: #59636e; font-size: .875rem; }}
 """
 
 
-# Language -> (output folder, link to the other language's page).
-PAGES = {"en": ("", "zh/"), "zh": ("zh", "../")}
+# Language -> (output folder, link to the other language's page, link to the
+# site root).
+PAGES = {"en": ("", "zh/", ""), "zh": ("zh", "../", "../")}
 
 
 def main() -> None:
@@ -279,7 +283,12 @@ def main() -> None:
         sys.exit(__doc__)
     commit = os.environ.get("GITHUB_SHA", "main")
     lite = LunarLite()
-    for lang, (folder, other_href) in PAGES.items():
+    # sanmiao's MIT licence asks for its notice to accompany the data.
+    root = Path(sys.argv[1])
+    root.mkdir(parents=True, exist_ok=True)
+    notices = (ROOT / "LICENSE-THIRD-PARTY.md").read_text(encoding="utf-8")
+    (root / "LICENSE-THIRD-PARTY.txt").write_text(notices, encoding="utf-8")
+    for lang, (folder, other_href, home) in PAGES.items():
         t = TEXT[lang]
         other = next(code for code in PAGES if code != lang)
         page = PAGE.format(
@@ -292,10 +301,13 @@ def main() -> None:
             intro=t["intro_html"].format(repo=REPO),
             body=build(t, lite),
             footer=t["footer_html"].format(
-                repo=REPO, commit=commit, commit_short=commit[:7]
+                repo=REPO,
+                commit=commit,
+                commit_short=commit[:7],
+                licenses=f"{home}LICENSE-THIRD-PARTY.txt",
             ),
         )
-        out = Path(sys.argv[1]) / folder
+        out = root / folder
         out.mkdir(parents=True, exist_ok=True)
         (out / "index.html").write_text(page, encoding="utf-8")
 
