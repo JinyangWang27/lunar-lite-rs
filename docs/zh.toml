@@ -3,23 +3,30 @@
 # which fills the {{ placeholders }} in zh/ first.
 
 [project]
-site_name = "lunar-lite 准确性"
+site_name = "lunar-lite"
 site_url = "https://jinyangwang27.github.io/lunar-lite-rs/zh/"
 repo_url = "https://github.com/JinyangWang27/lunar-lite-rs"
 docs_dir = "zh"
 site_dir = "_site/zh"
 copyright = "历史数据及其许可（含 sanmiao 的 MIT 许可声明）：<a href=\"https://jinyangwang27.github.io/lunar-lite-rs/LICENSE-THIRD-PARTY.txt\">LICENSE-THIRD-PARTY</a>。"
 nav = [
-  { "概要" = "index.md" },
-  { "香港天文台" = "hko.md" },
-  { "历史历书" = "historical.md" },
-  { "其他政权的历法" = "regimes.md" },
-  { "资料来源" = "sources.md" },
+  { "首页" = "index.md" },
+  { "快速开始" = "quickstart.md" },
+  { "准确性" = [
+    { "概要" = "accuracy/index.md" },
+    { "香港天文台" = "accuracy/hko.md" },
+    { "历史历书" = "accuracy/historical.md" },
+    { "其他政权的历法" = "accuracy/regimes.md" },
+    { "资料来源" = "accuracy/sources.md" },
+  ] },
+  { "API" = "https://docs.rs/lunar-lite" },
 ]
+extra_css = ["stylesheets/lunar-lite.css"]
 
 [project.theme]
 language = "zh"
 features = [
+  "navigation.tabs",
   "navigation.footer",
   "navigation.top",
   "navigation.tracking",
@@ -30,12 +37,16 @@ features = [
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "切换到深色模式"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "切换到浅色模式"
 
@@ -56,3 +67,5 @@ md_in_html = {}
 tables = {}
 toc.permalink = true
 pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"

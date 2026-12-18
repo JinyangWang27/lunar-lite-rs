@@ -1,19 +1,47 @@
-# How accurate is lunar-lite?
+---
+hide: [navigation, toc]
+---
 
-[lunar-lite](https://github.com/JinyangWang27/lunar-lite-rs) converts between the Gregorian and Chinese lunar calendars. This site lists every month where it disagrees with a published calendar, and why. Dates before 1582-10-15 are in the Julian calendar. Lunar dates are written year/month/day, with 闰 for a leap month.
+<div class="hero" markdown>
 
-## Summary
+# lunar-lite
 
-lunar-lite's first day of every lunar month, compared with published calendars.
+The Chinese lunar calendar (农历) for Rust and Python:<br>
+dates in both directions, leap months, solar terms and the four pillars.
 
-| Period | Months checked | Differ | A day early | A day late | Numbered differently |
-|---|---|---|---|---|---|
-| 1–618: 汉 to 隋 | {{ checked:0-618 }} | {{ differ:0-618 }} | {{ early:0-618 }} | {{ late:0-618 }} | {{ label:0-618 }} |
-| 619–1280: 唐 to 宋 | {{ checked:619-1280 }} | {{ differ:619-1280 }} | {{ early:619-1280 }} | {{ late:619-1280 }} | {{ label:619-1280 }} |
-| 1281–1644: 元 and 明 | {{ checked:1281-1644 }} | {{ differ:1281-1644 }} | {{ early:1281-1644 }} | {{ late:1281-1644 }} | {{ label:1281-1644 }} |
-| 1645–1911: 清 | {{ checked:1645-1911 }} | {{ differ:1645-1911 }} | {{ early:1645-1911 }} | {{ late:1645-1911 }} | {{ label:1645-1911 }} |
-| 1901–2100: Hong Kong Observatory | {{ hko_checked }} | {{ hko_differ }} | | | |
+[Quick start](quickstart.md){ .md-button .md-button--primary }
+[GitHub](https://github.com/JinyangWang27/lunar-lite-rs){ .md-button }
 
-From 1912 on, the calendar follows a rule (GB/T 33661-2017: a month begins on the day of the new moon at UTC+8, the winter solstice falls in the eleventh month, and when there are 13 months from one winter-solstice month up to (not including) the next, the first of them without a major solar term is the leap month), checked against the [Hong Kong Observatory's tables](https://www.hko.gov.hk/en/gts/time/conversion.htm). Before 1912 the right answer is what the calendar of the time said, whatever its astronomy: lunar-lite is checked against that historical calendar, not against modern astronomy.
+</div>
 
-Only months where two datasets have the same first day and the same month number are checked; in years when the calendar changed which month starts the year, only the first day. Before 1645 both derive from the same published tables, so they can share an error; the known errata are corrected. See [Sources](sources.md).
+<div class="grid cards" markdown>
+
+-   :lucide-calendar-days: **[Lunar dates](quickstart.md)**
+
+    ---
+
+    Convert any day from 1 to 9999 to its lunar date and back, leap months
+    included. Between 1850 and 2150 a conversion takes a few nanoseconds.
+
+-   :lucide-sun: **[Solar terms](https://docs.rs/lunar-lite/latest/lunar_lite/enum.SolarTerm.html)**
+
+    ---
+
+    The time of each of the 24 solar terms (节气), to the second, in China
+    Standard Time.
+
+-   :lucide-orbit: **[Stem-branch and four pillars](https://docs.rs/lunar-lite)**
+
+    ---
+
+    Stem-branch (干支) years, the 时辰 for a clock time, and the four pillars
+    (四柱 / 八字) of a moment.
+
+-   :lucide-badge-check: **[Checked against published calendars](accuracy/index.md)**
+
+    ---
+
+    Every month where lunar-lite differs from the Hong Kong Observatory or
+    the historical calendar, and why.
+
+</div>

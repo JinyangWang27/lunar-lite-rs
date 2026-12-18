@@ -52,11 +52,11 @@ A change to lunar-lite's results shows up as a diff in
 `historical_months_differences.txt` or `snapshot_*.txt`: review it before
 committing.
 
-The [accuracy pages](https://jinyangwang27.github.io/lunar-lite-rs/) are
+The [project site](https://jinyangwang27.github.io/lunar-lite-rs/) is
 Markdown in `docs/`, one [Zensical](https://zensical.org/) project per language
-(`docs/en.toml` with `docs/en/`, `docs/zh.toml` with `docs/zh/`). Numbers and
-tables computed from these files appear as placeholders such as
-`{{ disputed }}`. `uv run tools/historical-fixtures/pages.py <output dir>` fills
+(`docs/en.toml` with `docs/en/`, `docs/zh.toml` with `docs/zh/`), sharing the
+styles in `docs/stylesheets/`. Its accuracy pages, in `accuracy/`, show numbers
+and tables computed from these files as placeholders such as `{{ disputed }}`. `uv run tools/historical-fixtures/pages.py <output dir>` fills
 them and builds both languages into the output directory, which must be new or
 empty. It fails if a page uses a value that doesn't exist or a language leaves
 one out. `.github/workflows/pages.yml` redeploys the
