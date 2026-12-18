@@ -127,12 +127,15 @@ def build(t: dict, lite: LunarLite) -> dict[str, str]:
         diffs.append(
             (int(year), date, label((int(year), int(month), leap == "1")), ours, kind)
         )
-    # Self-check: lunar-lite's answers from the snapshots must match what
-    # tests/historical_calendar.rs found on every checked first day.
+    # Self-check: the differences listed must be exactly the checked months
+    # where lunar-lite's answer, from the snapshots, differs from the calendar.
     found = {d[1]: d[3] for d in diffs}
+    expected = {}
     for (date, year, month, leap), _ in checked:
-        want = found.get(date, label((int(year), int(month), leap == "1")))
-        assert lite.on(parse_date(date)) == want, date
+        ours = lite.on(parse_date(date))
+        if ours != label((int(year), int(month), leap == "1")):
+            expected[date] = ours
+    assert expected == found, set(expected.items()) ^ set(found.items())
     summary, sections = [], []
     kinds = (t["a_day_early"], t["a_day_late"], t["numbered_differently"])
     for (first, last), (heading, why) in zip(PERIODS, t["periods"], strict=True):

@@ -41,8 +41,9 @@ TEXT = {
             "against that historical calendar, not against modern astronomy."
         ),
         "checked_html": (
-            "Only months where two datasets have the same first day are checked. "
-            "Before 1645 both derive from the same published tables, so they can "
+            "Only months where two datasets have the same first day and the same "
+            "month number are checked; in years when the calendar changed which "
+            "month starts the year, only the first day. Before 1645 both derive from the same published tables, so they can "
             "share an error; the known errata are corrected. See "
             '<a href="sources/">Sources</a>.'
         ),
@@ -115,7 +116,10 @@ TEXT = {
             'The historical months come from <a href="https://github.com/PotatoSinology/'
             'sanmiao">sanmiao</a> (MIT, © 2025 Daniel Patrick Morgan), kept only where '
             '<a href="https://ytliu0.github.io/ChineseCalendar/">Yuk Tung Liu\'s Chinese '
-            "calendar</a> has the same first day. For 1–1644 both derive from 张培瑜's "
+            "calendar</a> has the same first day and the same month number. In the "
+            "years when the calendar changed which month starts the year (新 9–23, "
+            "景初 237–239, 武周 690–700 and 762), Liu numbers the months from the "
+            "usual first month, so there only the first day is compared. For 1–1644 both derive from 张培瑜's "
             "《三千五百年历日天象》; Liu applies about 40 published errata to it. Liu's "
             "data is GPL-3.0, so none of it is copied here."
         ),
@@ -156,7 +160,7 @@ TEXT = {
         'summary_p': 'lunar-lite 所得各农历月的初一，与公开历书的比较。',
         'summary_head': ['时期', '核对月数', '不一致', '早一天', '晚一天', '月序不同'],
         'rule_html': '1912 年起，历法依规则推算（GB/T 33661-2017：每月以 UTC+8 的朔日为初一，冬至所在之月为十一月，从一个冬至月起到下一个冬至月之前若有十三个月，其中第一个没有中气的月为闰月），并对照<a href="https://www.hko.gov.hk/sc/gts/time/conversion.htm">香港天文台的历表</a>核对。1912 年以前，以当时所颁历书为准，不论其天文依据如何：lunar-lite 对照的是该历史历书，而非现代天文。',
-        'checked_html': '只核对两份数据初一相同的月份。1645 年以前两者源自同一部已出版的历表，可能有共同的错误；已知的勘误已作订正。见<a href="sources/">资料来源</a>。',
+        'checked_html': '只核对两份数据初一和月序都相同的月份；改正朔的年份只比初一。1645 年以前两者源自同一部已出版的历表，可能有共同的错误；已知的勘误已作订正。见<a href="sources/">资料来源</a>。',
         'a_day_early': '早一天',
         'a_day_late': '晚一天',
         'numbered_differently': '月序不同',
@@ -176,7 +180,7 @@ TEXT = {
         'regime_summary': '{name}：{n} 个月',
         'regime_head': ['初一', '{name}的月份', '主线当日', 'lunar-lite 当日'],
         'sources_h': '资料来源',
-        'sources_html': '历史月份取自 <a href="https://github.com/PotatoSinology/sanmiao">sanmiao</a>（MIT 许可，© 2025 Daniel Patrick Morgan），仅保留初一与<a href="https://ytliu0.github.io/ChineseCalendar/">廖育栋的中国历法网站</a>相同的月份。1–1644 年两者都源自张培瑜《三千五百年历日天象》；廖育栋据已公开的约 40 处勘误作了订正。廖育栋的数据采用 GPL-3.0 许可，因此这里没有复制其中任何内容。',
+        'sources_html': '历史月份取自 <a href="https://github.com/PotatoSinology/sanmiao">sanmiao</a>（MIT 许可，© 2025 Daniel Patrick Morgan），仅保留初一与月序都与<a href="https://ytliu0.github.io/ChineseCalendar/">廖育栋的中国历法网站</a>相同的月份。改正朔的年份（新 9–23、景初 237–239、武周 690–700 及 762 年），廖育栋按建寅重新编排月序，故只比初一。1–1644 年两者都源自张培瑜《三千五百年历日天象》；廖育栋据已公开的约 40 处勘误作了订正。廖育栋的数据采用 GPL-3.0 许可，因此这里没有复制其中任何内容。',
         'errata_h': '勘误',
         'errata_p': 'sanmiao 仍保留张培瑜表中的这些错误；核对时采用的是更正后的日期。',
         'errata_head': ['农历月', '初一', '出处'],
