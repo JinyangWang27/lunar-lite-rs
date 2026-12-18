@@ -30,7 +30,8 @@ dates in both directions, leap months, solar terms and the four pillars.
     ---
 
     Convert any day from 1 to 9999 to its lunar date and back, leap months
-    included. Between 1850 and 2150 a conversion takes a few nanoseconds.
+    included; dates before 1582-10-15 are Julian. Between 1850 and 2150 a
+    conversion takes a few nanoseconds.
 
 -   :lucide-sun: **[Solar terms](https://docs.rs/lunar-lite/latest/lunar_lite/enum.SolarTerm.html)**
 
