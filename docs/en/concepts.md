@@ -4,7 +4,7 @@ How the Chinese lunar calendar (农历) works, and where each part is in lunar-l
 
 ## Lunar months
 
-A lunar month begins on the day of the new moon (朔) and lasts until the day before the next one. The moon takes about 29.53 days between new moons, so a month has 29 or 30 days. `lunar_month_days(year, month, is_leap_month)` returns which.
+A lunar month begins on the day of the new moon (朔) and lasts until the day before the next one. The moon takes about 29.53 days between new moons, so a month has 29 or 30 days. (One historical month is shorter: 236 CE's twelfth month had 28 days, at the switch to the 景初 calendar.) `lunar_month_days(year, month, is_leap_month)` returns which.
 
 A `LunarDate` is a year, a month `1..=12`, a day `1..=30` and an `is_leap_month` flag. Dates are written 正月初一 to 十二月三十: `to_chinese_string()` prints them, and `"2025年闰六月初一".parse::<LunarDate>()` reads them.
 
@@ -114,4 +114,4 @@ Supported solar years are 1 to 9999.
 
 ## Before 1912: the historical calendar
 
-From 1912 on the calendar follows the rule above, and lunar-lite is checked against the Hong Kong Observatory. Before that, the right answer is what the calendar of the time said, and those calendars computed new moons with their own tables and rules, which can put a month's first day a day away from modern astronomy. lunar-lite uses an astronomical model and is checked month by month against the historical calendars, so most months agree and some start a day off. [The accuracy pages](accuracy/index.md) list every one, with the likely reason, and [the historical calendar](accuracy/historical.md) page covers the years 1 to 1911.
+From 1912 on the calendar follows the rule above, and lunar-lite is checked against the Hong Kong Observatory. Before that, the right answer is what the calendar of the time said, and those calendars computed new moons with their own tables and rules, which can put a month's first day a day away from modern astronomy. For lunar years 1 to 1911 lunar-lite therefore uses a table of the historical calendar's months, so every month checked starts on the day the calendar of the time gave. Where the sources disagree, it keeps its earlier answer. In the years a dynasty moved the start of the year (改正朔), lunar-lite still numbers the months as if the year began with 寅 month, so 259 months carry a different number than the calendar of the time gave them. [The historical calendar](accuracy/historical.md) page lists every one.
