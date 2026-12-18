@@ -126,16 +126,18 @@ TEXT = {
         "errata_head": ["Lunar month", "First day", "Source"],
         "disputed_h": "Months the sources disagree on",
         "disputed_html": (
-            "In {n} months sanmiao and Liu have different first days, so they are not "
-            "checked. lunar-lite agrees with sanmiao's date in {agree} of them. They are "
+            "In {n} months sanmiao and Liu disagree, on the first day or on the "
+            "month's number, so they are not checked. lunar-lite agrees with sanmiao's date in {agree} of them. They are "
             'reported to sanmiao in <a href="https://github.com/PotatoSinology/sanmiao/'
             'issues/4">issue #4</a>; lunar-lite keeps its answer until one side is shown '
             "to be right."
         ),
         "disputed_head": [
-            "First day (sanmiao)", "Lunar month", "lunar-lite on that day",
-            "lunar-lite agrees",
+            "First day (sanmiao)", "Lunar month (sanmiao)", "Disagreement",
+            "lunar-lite on that day", "lunar-lite agrees with sanmiao",
         ],
+        "disputed_first_day": "first day",
+        "disputed_number": "month number",
         "yes": "yes",
         "no": "no",
     },
@@ -175,8 +177,10 @@ TEXT = {
         'errata_p': 'sanmiao 仍保留张培瑜表中的这些错误；核对时采用的是更正后的日期。',
         'errata_head': ['农历月', '初一', '出处'],
         'disputed_h': '各来源有分歧的月份',
-        'disputed_html': '有 {n} 个月 sanmiao 与廖育栋的初一不同，故未核对。其中 {agree} 个月 lunar-lite 与 sanmiao 的日期一致。这些分歧已在 <a href="https://github.com/PotatoSinology/sanmiao/issues/4">issue #4</a> 中报告给 sanmiao；在证明某一方正确之前，lunar-lite 保持原有结果。',
-        'disputed_head': ['初一（sanmiao）', '农历月', 'lunar-lite 当日', 'lunar-lite 是否一致'],
+        'disputed_html': '有 {n} 个月 sanmiao 与廖育栋的初一或月序不同，故未核对。其中 {agree} 个月 lunar-lite 与 sanmiao 的日期一致。这些分歧已在 <a href="https://github.com/PotatoSinology/sanmiao/issues/4">issue #4</a> 中报告给 sanmiao；在证明某一方正确之前，lunar-lite 保持原有结果。',
+        'disputed_head': ['初一（sanmiao）', '农历月（sanmiao）', '分歧', 'lunar-lite 当日', 'lunar-lite 是否与 sanmiao 一致'],
+        'disputed_first_day': '初一',
+        'disputed_number': '月序',
         'yes': '是',
         'no': '否',
     },

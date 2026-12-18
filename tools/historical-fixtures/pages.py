@@ -23,7 +23,8 @@ ROOT = FIXTURES.parents[1]
 REPO = "https://github.com/JinyangWang27/lunar-lite-rs"
 
 # Lunar years of each period; pages_text.py has their headings and explanations.
-PERIODS = [(1, 618), (619, 1280), (1281, 1644), (1645, 1911)]
+# The first period starts at lunar year 0, whose last month begins in 1 CE.
+PERIODS = [(0, 618), (619, 1280), (1281, 1644), (1645, 1911)]
 
 
 def rows(path: Path) -> list[tuple[list[str], str]]:
@@ -235,11 +236,12 @@ def build(t: dict, lite: LunarLite) -> str:
         if c
     ]
     disputed = []
-    for (date, y, m, leap), _ in rows(SITE_DATA / "disputed.csv"):
+    for (date, y, m, leap, kind), _ in rows(SITE_DATA / "disputed.csv"):
         v = label((int(y), int(m), leap == "1"))
         ours = lite.on(parse_date(date))
-        disputed.append([date, v, ours, t["yes"] if ours == v else t["no"]])
-    agree = sum(1 for d in disputed if d[3] == t["yes"])
+        agrees = t["yes"] if ours == v else t["no"]
+        disputed.append([date, v, t["disputed_" + kind], ours, agrees])
+    agree = sum(1 for d in disputed if d[4] == t["yes"])
     html.append(f"""
 <h2 id="sources">{escape(t["sources_h"])}</h2>
 <p>{t["sources_html"]}</p>

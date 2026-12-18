@@ -44,7 +44,7 @@ fn show(d: LunarDate) -> String {
 #[test]
 fn fixture_is_sorted_and_covers_1_to_1911() {
     let months = historical_months();
-    assert_eq!(months.len(), 23_487);
+    assert_eq!(months.len(), 23_451);
     assert!(months.windows(2).all(|w| jdn(w[0].0) < jdn(w[1].0)));
     assert_eq!(months[0].0.year, 1);
     assert_eq!(months.last().unwrap().0.year, 1911);

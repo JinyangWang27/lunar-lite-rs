@@ -11,8 +11,8 @@ Downloads into CACHE_DIR (reused on later runs) and writes:
   Observatory's Gregorian-Lunar Calendar Conversion Tables, 1901-2100.
 - historical_months.csv: the first day of every lunar month from 1 CE to 1911,
   from sanmiao's lunar table, keeping only the months that Yuk Tung Liu's
-  ChineseCalendar agrees with, plus eight months corrected from published
-  errata (see ERRATA).
+  ChineseCalendar agrees with (first day and number), plus eight months
+  corrected from published errata (see ERRATA).
 - data/regimes.csv and data/disputed.csv, next to this script, for the
   accuracy pages that pages.py builds.
 
@@ -169,10 +169,17 @@ def hko(cache: Path) -> None:
     )  # fmt: skip
 
 
-def liu_month_starts(cache: Path) -> set[int]:
+# Years whose months Liu numbers as 建寅 months although they were numbered
+# otherwise at the time (改正朔): 新 (9-23), 魏 景初 (237-239), 武周 (690-700)
+# and 唐肃宗 (762). Only first days can be compared there.
+LIU_RENUMBERED = {*range(9, 24), *range(237, 240), *range(690, 701), 762}
+
+
+def liu_months(cache: Path) -> dict[int, set[tuple[int, int, bool]]]:
+    """First day -> (lunar year, month, leap) of the months Liu starts on it."""
     text = fetch(LIU_URL, cache / f"calendarData-{LIU_COMMIT[:7]}.js")
     body = text[: text.index("function solarTermMoonPhase_ystart")]
-    starts = set()
+    months: dict[int, set[tuple[int, int, bool]]] = {}
     # [year, 12 month starts as day of year, leap month start, leap month, year length]
     table = re.search(r"return (\[\[.*?\]\]);", body, re.DOTALL)
     assert table, "calendarData.js layout changed"
@@ -181,10 +188,11 @@ def liu_month_starts(cache: Path) -> set[int]:
         # Lunar year 0's last months fall in 1 CE.
         if 0 <= year <= 1912:
             base = jdn(year - 1, 12, 31)
-            starts.update(base + offset for offset in row[1:13])
+            for month, offset in enumerate(row[1:13], 1):
+                months.setdefault(base + offset, set()).add((year, month, False))
             if row[14]:
-                starts.add(base + row[13])
-    return starts
+                months.setdefault(base + row[13], set()).add((year, row[14], True))
+    return months
 
 
 # Other regimes' calendars, from sanmiao's other Chinese streams:
@@ -194,7 +202,8 @@ REGIMES = [
     ("蜀", 3, 221, 263),
     ("北魏、北齐", 2, 386, 577),
     ("西魏、北周", 3, 535, 580),
-    ("隋", 3, 581, 589),
+    # 隋 until the line switches to it in 590.
+    ("隋", 3, 581, 590),
     ("辽、金", 1, 907, 1233),
 ]
 
@@ -208,6 +217,7 @@ def site_data(
     streams: dict[int, dict[int, tuple[int, int, bool]]],
     line: dict[int, tuple[int, int, bool]],
     disputed: list[int],
+    renumbered: list[int],
 ) -> None:
     """Writes site/data/: the months other regimes start or number differently
     from the line, and the months where sanmiao and Liu disagree."""
@@ -234,14 +244,19 @@ def site_data(
         "\n".join(head + rows) + "\n", encoding="utf-8"
     )
 
-    rows = [f"{civil(j)},{line[j][0]},{line[j][1]},{int(line[j][2])}" for j in disputed]
+    kinds = [(j, "first_day") for j in disputed] + [(j, "number") for j in renumbered]
+    rows = [
+        f"{civil(j)},{line[j][0]},{line[j][1]},{int(line[j][2])},{kind}"
+        for j, kind in sorted(kinds)
+    ]
     head = [
-        "# Months of the line where sanmiao and Yuk Tung Liu's ChineseCalendar have a",
-        "# different first day, so tests/fixtures/historical_months.csv leaves them out.",
-        "# first_day is sanmiao's; Liu's data (GPL-3.0) is not copied. Regenerate with",
-        "# tools/historical-fixtures/generate.py.",
+        "# Months of the line where sanmiao and Yuk Tung Liu's ChineseCalendar disagree,",
+        "# so tests/fixtures/historical_months.csv leaves them out. kind is first_day",
+        "# (Liu starts no month on sanmiao's first day) or number (Liu numbers the month",
+        "# starting that day differently). The month is sanmiao's; Liu's data (GPL-3.0)",
+        "# is not copied. Regenerate with tools/historical-fixtures/generate.py.",
         "#",
-        "# first_day,lunar_year,month,leap",
+        "# first_day,lunar_year,month,leap,kind",
     ]
     (SITE_DATA / "disputed.csv").write_text(
         "\n".join(head + rows) + "\n", encoding="utf-8"
@@ -267,10 +282,13 @@ def historical(cache: Path) -> None:
     cut = max(j for j in streams[1] if j < jdn(700, 1, 1)) + 1
     line = {j: v for j, v in streams[1].items() if j < cut}
     line |= {j: v for j, v in streams[3].items() if j >= cut}
-    liu = liu_month_starts(cache)
+    liu = liu_months(cache)
+
+    def agrees(j: int, v: tuple[int, int, bool]) -> bool:
+        return j in liu and (v in liu[j] or v[0] in LIU_RENUMBERED)
 
     lo, hi = jdn(1, 1, 1), jdn(1911, 12, 31)
-    kept = {j: v for j, v in line.items() if lo <= j <= hi and j in liu}
+    kept = {j: v for j, v in line.items() if lo <= j <= hi and agrees(j, v)}
     errata_rows, wrong_days = {}, set()
     for (year, month, leap), (day, source) in ERRATA.items():
         wrong = [
@@ -278,14 +296,19 @@ def historical(cache: Path) -> None:
         ]
         assert len(wrong) == 1, (year, month, wrong)
         right = parse_date(day)
-        assert right in liu and abs(right - wrong[0]) == 1, (year, month)
+        assert agrees(right, (year, month, leap)), (year, month)
+        assert abs(right - wrong[0]) == 1, (year, month)
         kept[right] = (year, month, leap)
         errata_rows[right] = source
         wrong_days.add(wrong[0])
-    disputed = sorted(
+    # Months the two disagree on: the first day, or the month's number.
+    disputed = [
         j for j in line if lo <= j <= hi and j not in liu and j not in wrong_days
-    )
-    site_data(streams, line, disputed)
+    ]
+    renumbered = [
+        j for j in line if lo <= j <= hi and j in liu and not agrees(j, line[j])
+    ]
+    site_data(streams, line, disputed, renumbered)
 
     out = [
         "# First days of lunar months, 1 CE to 1911, from sanmiao's lunar table",
@@ -296,13 +319,15 @@ def historical(cache: Path) -> None:
         "#",
         "# One calendar line: cal_stream 1 (曹魏, 晋, 南朝) before 590-06-09, cal_stream 3",
         "# (隋, 唐, 五代, 宋, 元, 明, 清) after. Kept only where Yuk Tung Liu's",
-        f"# ChineseCalendar (commit {LIU_COMMIT[:7]}) has the same first day: {len(disputed)} months",
-        "# where the two disagree are left out. Eight months carry an erratum of Zhang",
-        "# Peiyu's tables that sanmiao still has; they use the corrected date, with the",
-        "# source in a comment.",
+        f"# ChineseCalendar (commit {LIU_COMMIT[:7]}) starts the same month on the same day:",
+        f"# {len(disputed)} months where the two have different first days, and",
+        f"# {len(renumbered)} where they number the month differently, are left out. Eight",
+        "# months carry an erratum of Zhang Peiyu's tables that sanmiao still has; they",
+        "# use the corrected date, with the source in a comment.",
         "#",
         "# Dates use the Julian calendar before 1582-10-15. Month numbers are as",
-        "# historically labelled, including the 改正朔 years (237-239, 689-700, 761-762).",
+        "# historically labelled. In the 改正朔 years (9-23, 237-239, 690-700, 762) Liu",
+        "# numbers months as 建寅 months, so there only the first day is checked.",
         "#",
         "# first_day,lunar_year,month,leap",
     ]
