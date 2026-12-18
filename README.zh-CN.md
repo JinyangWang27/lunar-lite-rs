@@ -187,7 +187,7 @@ solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正�
 | 1901–2100 年 | 与香港天文台的对照表逐日核对。只有一个月不同：2057 年 9 月的朔非常接近午夜，各家历书对它的记载也不一致。 |
 | 1850–2150 年的其余年份 | 来自同一张表，由天文模型生成。1850–1900 年与下面的历史历日一致，只有 1856–1896 年间的 8 个月初一差一天。 |
 | 节气，1901–2100 年 | 与香港天文台对照表核对：4800 个日期中 4794 个一致。其余 6 个节气都在午夜前后 15 分钟内，天文台的历表把它们算到了相邻的一天。tyme4rs 按日计算的结果与天文台有 9 处不同。 |
-| 1–1911 年的历史历日 | 逐月对照 [sanmiao](https://github.com/PotatoSinology/sanmiao) 的历表，只取与[廖育棟](https://ytliu0.github.io/ChineseCalendar/index_chinese.html)的历表一致的月份，共 23487 个月。lunar-lite 有 2044 个月的初一或月序不同，其中 1626 个是唐至宋（619–1280 年）的月份早了一天，因为天文模型没有实行进朔。这些月份列在 [`historical_months_differences.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/tests/fixtures/historical_months_differences.txt) 里。 |
+| 1–1911 年的历史历日 | 逐月对照 [sanmiao](https://github.com/PotatoSinology/sanmiao) 的历表，只取初一和月序都与[廖育棟](https://ytliu0.github.io/ChineseCalendar/index_chinese.html)的历表一致的月份，共 23451 个月。lunar-lite 有 2008 个月的初一或月序不同，其中 1626 个是唐至宋（619–1280 年）的月份早了一天，因为天文模型没有实行进朔。这些月份列在 [`historical_months_differences.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/tests/fixtures/historical_months_differences.txt) 里。 |
 | 1–9999 年的其余年份 | 由天文模型实时计算。离现在越远，结果越接近推算，不宜当作史料。 |
 
 天文模型改编自 [`tyme4rs`](https://github.com/6tail/tyme4rs)。公布的历书证明模型有误时，本库以历书为准：目前是 1906–1957 年间的 11 个月，模型与香港天文台的对照表差一天。例如 1954 年春节是 2 月 3 日，不是 2 月 4 日。这些月份和出处列在 [`corrections.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/data/lunar_table/corrections.txt) 里。
