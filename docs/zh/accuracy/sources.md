@@ -20,6 +20,8 @@ sanmiao 仍保留张培瑜表中的这些错误；核对时采用的是更正后
 |---|---|---|
 {{ resolved_rows }}
 
+改正之后，农历 1–1911 年每个月的初一和月序都与廖育栋的历表（commit [`2900a97`](https://github.com/ytliu0/ChineseCalendar/tree/2900a9782910b15532440c293e748c7ba10e21cb)）相同。这不是独立的验证：核对用的月份是拿他的历表筛选的，1644 年以前两者又都源自张培瑜的历表。这里有分歧的月份取自 2.2 版天文模型和上面列出的依据，并非取自他的数据。
+
 ??? note "这 {{ disputed }} 个月"
 
     | 初一（sanmiao） | 农历月（sanmiao） | 分歧 | lunar-lite 当日 | lunar-lite 是否与 sanmiao 一致 |

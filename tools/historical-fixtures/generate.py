@@ -18,6 +18,9 @@ Downloads into CACHE_DIR (reused on later runs) and writes:
 
 Liu's data is GPL-3.0, so none of it is written out: it only decides which of
 sanmiao's months are kept. The output is deterministic.
+
+Last, it checks that lunar-lite's table for lunar years 1-1911, which table.py
+makes from these files, has the same months as Liu's, as the accuracy pages say.
 """
 
 import bisect
@@ -30,6 +33,7 @@ from pathlib import Path
 
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 SITE_DATA = Path(__file__).resolve().parent / "data"
+TABLE = FIXTURES.parents[1] / "data" / "lunar_table" / "historical_years.txt"
 
 HKO_URL = "https://www.hko.gov.hk/en/gts/time/calendar/text/files/T{year}e.txt"
 SANMIAO_COMMIT = "656db162fb5766793cb518a1dfacf5524970b171"
@@ -340,6 +344,33 @@ def historical(cache: Path) -> None:
     )
 
 
+def check_table(cache: Path, table: Path = TABLE) -> None:
+    """Fails unless every month of lunar-lite's table for lunar years 1-1911 has
+    the first day and the number it has in Liu's."""
+    theirs = {v: j for j, labels in liu_months(cache).items() for v in labels}
+    count, differ = 0, []
+    for line in table.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            continue
+        year_text, new_year, leap_text, *lengths = line.split()
+        year, leap = int(year_text), int(leap_text)
+        j = parse_date(f"{year_text}-{new_year}")
+        labels = [(year, m, is_leap) for m in range(1, 13) for is_leap in (False, True)
+                  if not is_leap or m == leap]  # fmt: skip
+        for v, days in zip(labels, map(int, lengths), strict=True):
+            if theirs.get(v) != j:
+                differ.append(f"{label(v)} on {civil(j)}")
+            count += 1
+            j += days
+    if differ:
+        sys.exit(
+            f"{len(differ)} of {count} months in {table.name} differ from Liu's: "
+            f"{', '.join(differ[:20])}\nIf the fixtures changed, run table.py and then "
+            "this again. If the difference is meant, update docs/*/accuracy/sources.md."
+        )
+    print(f"{table.name}: all {count:,} months are the same as Liu's")
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -347,6 +378,7 @@ def main() -> None:
     cache.mkdir(parents=True, exist_ok=True)
     hko(cache)
     historical(cache)
+    check_table(cache)
 
 
 if __name__ == "__main__":
