@@ -79,7 +79,7 @@ fn resolved_months_start_on_the_settled_day() {
         "../tools/historical-fixtures/data/resolved.csv"
     ))
     .collect();
-    assert_eq!(rows.len(), 7);
+    assert_eq!(rows.len(), 9);
     for line in rows {
         let f: Vec<&str> = line.split(',').collect();
         let first = LunarDate {

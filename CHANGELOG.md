@@ -24,9 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only differences are the numbers of 259 months in the years when the first
   month was moved (改正朔: 9–23, 237–239, 690–700, 762), which lunar-lite still
   numbers from the 寅 month. Where the two sources disagree (185 months), the
-  answer is unchanged, except in seven months that other evidence settles:
-  785/11, 810/11, 824/6, 1232/闰9, 1232/11, 1233/2 and 1233/5 now start a day
-  later. The evidence for each is in
+  answer is unchanged, except in nine months that other evidence settles:
+  785/11, 809/闰3, 810/11, 824/6, 1033/12, 1232/闰9, 1232/11, 1233/2 and 1233/5
+  now start a day later. The evidence for each is in
   `tools/historical-fixtures/data/resolved.csv`.
 - The table-only build (`default-features = false`) now covers lunar years
   1–2150 (solar dates 0001-02-12 to 2151-02-15) instead of 1850–2150. It adds
