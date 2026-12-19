@@ -174,8 +174,8 @@ fn counts() {
         .filter(|r| exceptions.contains_key(&r.key))
         .count();
     assert_eq!(records.len(), 4160);
-    assert_eq!(excepted, 243);
-    assert_eq!(records.len() - excepted, 3917);
+    assert_eq!(excepted, 237);
+    assert_eq!(records.len() - excepted, 3923);
     let mut by_reason = BTreeMap::new();
     for reason in exceptions.values() {
         *by_reason.entry(*reason).or_insert(0) += 1;

@@ -11,7 +11,8 @@ tests/fixtures/historical_months.csv, with three exceptions:
 
 - A month in data/disputed.csv, where the sources disagree, keeps the first day
   and number lunar-lite's astronomical model gave it in 2.2 (its snapshot at
-  commit 2b848ab, read with git).
+  commit 2b848ab, read with git), unless data/resolved.csv gives its first day
+  with the evidence for it.
 - In the 改正朔 years the months are numbered as 建寅 months, as lunar-lite has
   always numbered them: each month is the one after the month before, and a
   leap month stays a leap month, except where the old numbering ends (see
@@ -107,11 +108,26 @@ def main() -> None:
     ):
         v = (int(y), int(m), leap == "1")
         first[parse_date(d)] = [parse_date(d), v, v[0] in LIU_RENUMBERED]
-    for d, y, *_ in data_rows((SITE_DATA / "disputed.csv").read_text(encoding="utf-8")):
+    resolved = {
+        (int(y), int(m), leap == "1"): parse_date(d)
+        for d, y, m, leap in data_rows(
+            (SITE_DATA / "resolved.csv").read_text(encoding="utf-8")
+        )
+    }
+    for d, y, _, _, kind in data_rows(
+        (SITE_DATA / "disputed.csv").read_text(encoding="utf-8")
+    ):
         # The month lunar-lite 2.2.0 had about that time.
         j, _, v = lite_month(parse_date(d) + 14)
+        if v in resolved:
+            right = resolved.pop(v)
+            assert abs(right - j) == 1, (d, v)
+            j = right
+        # Where the sources differ only in the number, they share the first day.
+        assert kind == "first_day" or j == parse_date(d), (d, v)
         assert j not in first, d
         first[j] = [j, v, int(y) in LIU_RENUMBERED]
+    assert not resolved, f"not in disputed.csv: {resolved}"
     months = sorted(first.values())
     j, days, v = lite_month(months[-1][0] + 40)
     assert v == (LAST_YEAR, 12, False) and j - months[-1][0] in (29, 30)
@@ -146,8 +162,8 @@ def main() -> None:
         "#\n"
         "# Source: the historical calendar in tests/fixtures/historical_months.csv.\n"
         "# Disputed months (tools/historical-fixtures/data/disputed.csv) keep the\n"
-        "# answer of lunar-lite 2.2.0, and the 改正朔 years are numbered as 建寅\n"
-        "# months. Regenerate with\n"
+        "# answer of lunar-lite 2.2.0, except those in data/resolved.csv next to it,\n"
+        "# and the 改正朔 years are numbered as 建寅 months. Regenerate with\n"
         "#   uv run tools/historical-fixtures/table.py\n"
         "#\n"
         "# Columns: lunar year, date of lunar New Year (MM-DD, same year; Julian\n"

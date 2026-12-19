@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A test that checks lunar-lite against the official histories: 4,160
   records of the form 某月某干支朔 from the 本纪 of 23 histories, from 汉书
-  to 清史稿. 3,917 match; each of the other 243 is listed with a reason. See
+  to 清史稿. 3,923 match; each of the other 237 is listed with a reason. See
   the accuracy page.
 
 ### Changed
@@ -24,7 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only differences are the numbers of 259 months in the years when the first
   month was moved (改正朔: 9–23, 237–239, 690–700, 762), which lunar-lite still
   numbers from the 寅 month. Where the two sources disagree (185 months), the
-  answer is unchanged.
+  answer is unchanged, except in seven months that other evidence settles:
+  785/11, 810/11, 824/6, 1232/闰9, 1232/11, 1233/2 and 1233/5 now start a day
+  later. The evidence for each is in
+  `tools/historical-fixtures/data/resolved.csv`.
 - The table-only build (`default-features = false`) now covers lunar years
   1–2150 (solar dates 0001-02-12 to 2151-02-15) instead of 1850–2150. It adds
   about 9.9 KB to a native binary instead of 2.4 KB.

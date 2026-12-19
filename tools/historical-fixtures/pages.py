@@ -197,6 +197,12 @@ def values(words: dict[str, str], lite: LunarLite) -> dict[str, str]:
     v["disputed"] = f"{len(disputed):,}"
     v["disputed_agree"] = f"{sum(1 for d in disputed if d[4] == words['yes']):,}"
     v["disputed_rows"] = table_rows(disputed)
+    resolved = rows(SITE_DATA / "resolved.csv")
+    v["resolved"] = f"{len(resolved):,}"
+    v["resolved_rows"] = table_rows(
+        [[label((int(y), int(m), leap == "1")), date, c]
+         for (date, y, m, leap), c in resolved]
+    )  # fmt: skip
     return v
 
 

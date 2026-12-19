@@ -1,0 +1,13 @@
+# Months of data/disputed.csv whose first day the evidence settles. Each was a
+# day early in lunar-lite 2.2's model, whose answer the other disputed months
+# keep. table.py reads this file; add a row only for a month with evidence, and
+# give the evidence. Not derived from a rule. Dates are Julian.
+#
+# first_day,lunar_year,month,leap  # evidence
+0785-12-07,785,11,0  # Liu; 旧唐书卷十二 十一月癸巳朔 (sanmiao: 壬辰)
+0810-12-01,810,11,0  # Liu; 旧唐书卷十四 十一月戊戌朔 (sanmiao: 丁酉)
+0824-07-01,824,6,0  # Liu; 旧唐书卷十七上 六月己卯朔 (sanmiao: 戊寅; the same 本纪 also has Liu's day in the year's other three disputed months)
+1232-10-16,1232,9,1  # Liu and sanmiao have the same first day and differ only in the number; 金史卷十八 闰月戊申朔
+1232-12-14,1232,11,0  # Liu and sanmiao have the same first day and differ only in the number; 金史卷十八 十一月丁未朔
+1233-03-13,1233,2,0  # Liu and sanmiao have the same first day and differ only in the number; 金史卷十八 二月丙子朔
+1233-06-10,1233,5,0  # Liu and sanmiao have the same first day and differ only in the number (no record found in the histories)

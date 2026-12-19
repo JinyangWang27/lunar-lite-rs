@@ -25,7 +25,9 @@ uv run tools/historical-fixtures/table.py
 ```
 
 Where the two disagree (`tools/historical-fixtures/data/disputed.csv`), the
-month keeps lunar-lite 2.2's answer. In the 改正朔 years (9–23, 237–239,
+month keeps lunar-lite 2.2's answer, unless
+`tools/historical-fixtures/data/resolved.csv` gives its first day, with the
+evidence. In the 改正朔 years (9–23, 237–239,
 690–700, 762) months are numbered from the 寅 month, as usual, not as they were
 numbered at the time. `tests/historical_calendar.rs` checks every month of the
 fixture against lunar-lite.

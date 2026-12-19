@@ -14,6 +14,12 @@ sanmiao 仍保留张培瑜表中的这些错误；核对时采用的是更正后
 
 有 {{ disputed }} 个月 sanmiao 与廖育栋的初一或月序不同，故未核对。其中 {{ disputed_agree }} 个月 lunar-lite 与 sanmiao 一致。两类分歧都已在 [issue #4](https://github.com/PotatoSinology/sanmiao/issues/4) 中报告给 sanmiao；在证明某一方正确之前，lunar-lite 保持 2.2 版天文模型的结果。
 
+其中 {{ resolved }} 个月另有证据可以定下初一，lunar-lite 已照此改正；天文模型把它们都算早了一天。这些是逐月改正的，没有套用规则：
+
+| 农历月 | 初一 | 依据（Liu 即廖育栋） |
+|---|---|---|
+{{ resolved_rows }}
+
 ??? note "这 {{ disputed }} 个月"
 
     | 初一（sanmiao） | 农历月（sanmiao） | 分歧 | lunar-lite 当日 | lunar-lite 是否与 sanmiao 一致 |
