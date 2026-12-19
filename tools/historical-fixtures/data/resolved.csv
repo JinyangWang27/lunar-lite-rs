@@ -8,7 +8,7 @@
 0809-04-19,809,3,1  # Liu; Academia Sinica's converter ends the month before on 0809-04-18 (it calls that month 闰二月, but 新唐书卷七 has 三月乙酉 before 闰月己酉). No record of this first day, but sanmiao's other four disputed months of 809 contradict 旧唐书卷十四: 五月丙午朔, 七月乙巳朔, 九月甲辰朔, 十一月癸卯朔
 0810-12-01,810,11,0  # Liu; 旧唐书卷十四 十一月戊戌朔 (sanmiao: 丁酉)
 0824-07-01,824,6,0  # Liu; 旧唐书卷十七上 六月己卯朔 (sanmiao: 戊寅; the same 本纪 also has Liu's day in the year's other three disputed months)
-1033-12-25,1033,12,0  # Liu; Academia Sinica's converter (宋明道二年 and 辽重熙二年 十一月三十日 = 1033-12-24). sanmiao's 壬辰 follows its 十一月壬戌朔, but 宋史卷十 has 十一月癸亥朔
+1033-12-25,1033,12,0  # Liu; Academia Sinica's converter (宋明道二年 and 辽重熙二年 十一月三十日 = 1033-12-24). No record of this first day, but sanmiao's 壬辰 follows its 十一月壬戌朔, and 宋史卷十 has 十一月癸亥朔
 1232-10-16,1232,9,1  # Liu and sanmiao have the same first day and differ only in the number; 金史卷十八 闰月戊申朔
 1232-12-14,1232,11,0  # Liu and sanmiao have the same first day and differ only in the number; 金史卷十八 十一月丁未朔
 1233-03-13,1233,2,0  # Liu and sanmiao have the same first day and differ only in the number; 金史卷十八 二月丙子朔

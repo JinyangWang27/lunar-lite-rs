@@ -20,6 +20,8 @@ In {{ resolved }} of these months other evidence settles the first day, and luna
 |---|---|---|
 {{ resolved_rows }}
 
+The evidence is weaker for three of them, whose first day was not found in the official histories. For 809/闰3 and 1033/12 it is indirect: the histories contradict sanmiao on months near them, and Academia Sinica's converter agrees with Liu. For 1233/5 it is only that sanmiao and Liu have the same first day.
+
 With these corrections, every month of lunar years 1–1911 has the same first day and number as in Liu's tables (commit [`2900a97`](https://github.com/ytliu0/ChineseCalendar/tree/2900a9782910b15532440c293e748c7ba10e21cb)). This is not an independent check: his tables were used to choose the checked months, and before 1645 both go back to 张培瑜. The disputed months here come from the version 2.2 model and the evidence above, not from his data.
 
 ??? note "The {{ disputed }} months"
