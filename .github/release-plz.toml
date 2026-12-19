@@ -15,3 +15,18 @@ git_release_name = "v{{ version }}"
 name = "lunar-lite-py"
 release = false
 publish = false
+
+# The notes are written by hand under [Unreleased], in sections such as "Added".
+# The default template would add a second set of those sections above them, so
+# list the commits under one heading of their own.
+[changelog]
+body = """
+
+## [{{ version }}]{%- if release_link -%}({{ release_link }}){% endif %} - {{ timestamp | date(format="%Y-%m-%d") }}
+
+### Commits
+
+{% for commit in commits -%}
+- {% if commit.breaking %}[**breaking**] {% endif %}{{ commit.message }}
+{% endfor -%}
+"""
