@@ -81,7 +81,7 @@ The package is typed, and `help(lunar_lite)` documents every function.
 | Period | Where results come from |
 |---|---|
 | 1901–2100 | Checked day by day against the Hong Kong Observatory's tables. One month differs, in September 2057, when the new moon is very close to midnight. |
-| 1–1911 | The historical calendar: every month starts on the day the calendar of the time gave. |
+| 1–1911 | The historical calendar: every month starts on the day the calendar of the time gave, as far as the two sources used for it agree. They differ on 185 months. |
 | Rest of 1912–2150 | The same built-in table, not checked against a published calendar. |
 | Other years, 1–9999 | An astronomical model. The further from today, the more it is an extrapolation. |
 

@@ -31,7 +31,8 @@
 //!   MIT-licensed `6tail/tyme4rs`; see `LICENSE-THIRD-PARTY.md`.
 //!
 //! For lunar years `1..=1911` the table is the historical calendar: every
-//! month starts on the day the calendar of the time gave. In the years when
+//! month starts on the day the calendar of the time gave, as far as the two
+//! sources used for it agree; they differ on 185 months. In the years when
 //! the first month was moved (改正朔: 9-23, 237-239, 690-700 and 762), months
 //! are numbered as usual, from the 寅 month, not as they were numbered then.
 //! See `data/lunar_table/historical_years.txt`.
@@ -60,13 +61,12 @@
 //! lunar years outside `-1..=9999` return [`LunarError::LunarYearOutOfRange`].
 //!
 //! Support across the full `1..=9999` range means this crate returns a
-//! deterministic, tyme-compatible model result for every date in that range,
-//! not that every result is historically or astronomically authoritative.
-//! The underlying ΔT and calibration tables are most accurate near the
-//! modern era and extrapolate for years far from it; extreme-year output
-//! should be read as "what the tyme-compatible model computes," not as
-//! ground truth. Between 1 CE and 2150 the table answers instead; the
-//! README's accuracy section has the details.
+//! deterministic result for every date in that range, not that every result is
+//! historically or astronomically authoritative. Outside lunar years
+//! `1..=2150`, and for solar terms in every year, the result is what the
+//! astronomical model computes. Its ΔT and calibration tables are most accurate
+//! near the modern era and extrapolate for years far from it. The README's
+//! accuracy section has the details.
 //!
 //! Without the `astronomical` feature (`default-features = false`), every
 //! conversion and lunar-month API covers lunar years `1..=2150` (solar dates
