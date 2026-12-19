@@ -5,12 +5,13 @@ release_always = false
 [[package]]
 name = "lunar-lite"
 # Pinned so that the tag format cannot change now that the repository is a
-# workspace. `py-v*` tags release the Python package instead.
+# workspace. release-plz.yml publishes the Python package from this tag too.
 git_tag_name = "v{{ version }}"
 git_release_name = "v{{ version }}"
 
 # The Python bindings go to PyPI (.github/workflows/python.yml), never to
-# crates.io.
+# crates.io. They share the lunar-lite version through `[workspace.package]`,
+# which release-plz updates when it releases lunar-lite.
 [[package]]
 name = "lunar-lite-py"
 release = false

@@ -9,6 +9,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # To start python.yml for a new release.
+  actions: write
 
 concurrency:
   group: release-plz-${{ github.ref }}
@@ -28,6 +30,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Run release-plz
+        id: release-plz
         uses: release-plz/action@v0.5
         with:
           # Not one of the places release-plz looks in by itself.
@@ -35,3 +38,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+      # The Python package has the same version (`[workspace.package]` in
+      # Cargo.toml), so publish it from the new tag. A tag pushed with
+      # GITHUB_TOKEN starts no workflow, so start python.yml directly.
+      - name: Publish the Python package
+        if: steps.release-plz.outputs.releases_created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASES: ${{ steps.release-plz.outputs.releases }}
+        run: |
+          tag=$(jq -r '.[] | select(.package_name == "lunar-lite") | .tag' <<< "$RELEASES")
+          if [ -n "$tag" ]; then
+            gh workflow run python.yml --repo "$GITHUB_REPOSITORY" --ref "$tag"
+          fi
