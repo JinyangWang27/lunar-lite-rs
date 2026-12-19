@@ -33,6 +33,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   about 9.9 KB to a native binary instead of 2.4 KB.
 - `lunar_month_days(236, 12, false)` is 28: 景初's calendar reform made that
   month 28 days long.
+- The tests no longer compare with tyme4rs: being right matters more than
+  matching it. They check the first day of every lunar month against the Hong
+  Kong Observatory (1901–2100) and against the historical calendar in sanmiao's
+  tables (1–1911); the README's accuracy table gives the results. Snapshots of
+  lunar-lite's own results for every year catch any other change.
 
 ### Fixed
 
@@ -40,22 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of a month, for 100 dates in 10–21 CE, when 新朝's calendar started the year
   a month early.
 
-### Changed
-
-- The tests no longer compare with tyme4rs: being right matters more than
-  matching it. They check the first day of every lunar month against the Hong
-  Kong Observatory (1901–2100) and against the historical calendar in sanmiao's
-  tables (1–1911); the README's accuracy table gives the results. Snapshots of
-  lunar-lite's own results for every year catch any other change.
-
 ## [2.2.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.1.0...v2.2.0) - 2026-12-14
 
 ### Added
 
 - parse Chinese lunar dates ([#37](https://github.com/JinyangWang27/lunar-lite-rs/pull/37))
-
-### Added
-
 - Parse Chinese lunar dates: `FromStr` for `LunarDate` (`"2025年闰六月初一"`),
   and `ParsedLunarDate` for text without a numbered year (`"腊月廿三"`,
   `"甲辰年正月初一"`), whose `resolve` settles the year from a reference
@@ -69,14 +63,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - add the 24 solar terms and Chinese names ([#36](https://github.com/JinyangWang27/lunar-lite-rs/pull/36))
-
-### Other
-
-- Update funding information in FUNDING.yml
-- rewrite the READMEs, and extend CI ([#33](https://github.com/JinyangWang27/lunar-lite-rs/pull/33))
-
-### Added
-
 - The 24 solar terms (二十四节气): a `SolarTerm` enum with Chinese names, and,
   with the `astronomical` feature, `solar_term_datetime` (a term's exact
   China Standard Time datetime in a year), `solar_term_on` (the term that
@@ -91,6 +77,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `chinese_month_name` and `chinese_day_name`; `chinese_name` on
   `HeavenlyStem` and `EarthlyBranch`; `EarthlyBranch::chinese_zodiac`; and
   `Display` for `StemBranch` (`甲子`). They work in the table-only build.
+
+### Other
+
+- Update funding information in FUNDING.yml
+- rewrite the READMEs, and extend CI ([#33](https://github.com/JinyangWang27/lunar-lite-rs/pull/33))
 
 ### Fixed
 
@@ -185,6 +176,8 @@ the conversion results under "Fixed" differ. If you set
 
 - use tyme-compatible astronomical conversion ([#19](https://github.com/JinyangWang27/lunar-lite-rs/pull/19))
 - add lunar month helpers ([#14](https://github.com/JinyangWang27/lunar-lite-rs/pull/14))
+- `THIRD_PARTY_LICENSES.md` reproducing the upstream MIT notice for the adapted
+  astronomical kernel, included in crate packaging.
 
 ### Other
 
@@ -227,11 +220,6 @@ the conversion results under "Fixed" differ. If you set
   lowest supported lunar year `-1` instead of failing on an out-of-range
   previous-year lookup. Full lunar-to-solar conversion still requires the
   resulting solar date to fall in `1..=9999`.
-
-### Added
-
-- `THIRD_PARTY_LICENSES.md` reproducing the upstream MIT notice for the adapted
-  astronomical kernel, included in crate packaging.
 
 ## [1.0.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v0.3.2...v1.0.0) - 2026-06-12
 
