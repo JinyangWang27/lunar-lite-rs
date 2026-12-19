@@ -71,6 +71,27 @@ fn every_month_starts_on_the_historical_first_day() {
     assert_eq!(renumbered_months, 259);
 }
 
+/// Months where sanmiao and Liu disagree but the evidence settles the first
+/// day (each row of the file gives it).
+#[test]
+fn resolved_months_start_on_the_settled_day() {
+    let rows: Vec<_> = data_lines(include_str!(
+        "../tools/historical-fixtures/data/resolved.csv"
+    ))
+    .collect();
+    assert_eq!(rows.len(), 9);
+    for line in rows {
+        let f: Vec<&str> = line.split(',').collect();
+        let first = LunarDate {
+            year: f[1].parse().unwrap(),
+            month: f[2].parse().unwrap(),
+            day: 1,
+            is_leap_month: f[3] == "1",
+        };
+        assert_eq!(solar_to_lunar(parse_date(f[0])).unwrap(), first, "{line}");
+    }
+}
+
 #[test]
 fn jdn_round_trips_across_the_supported_range() {
     let first = SolarDate {
