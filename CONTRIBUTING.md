@@ -97,8 +97,11 @@ and tyme4rs, for speed, size and results.
    `v<version>` and the GitHub release. This needs the `CARGO_REGISTRY_TOKEN`
    repository secret.
 
-The Python package is released separately and never goes to crates.io. Set its
-version in `python/Cargo.toml`, merge, and push a matching `py-v<version>` tag:
-`.github/workflows/python.yml` then publishes to PyPI. This needs a
-[trusted publisher](https://docs.pypi.org/trusted-publishers/) on PyPI for this
-repository, the workflow `python.yml` and the environment `pypi`.
+The Python package has the same version as `lunar-lite` (`[workspace.package]`
+in `Cargo.toml`) and never goes to crates.io. After a release, the release
+workflow starts `.github/workflows/python.yml` on the new `v<version>` tag,
+which builds, tests and publishes it to PyPI. To publish again without a new
+crate release, for example after a failed run, start `python.yml` by hand on
+that tag, or push a `py-v<version>` tag that matches the version. Publishing
+needs a [trusted publisher](https://docs.pypi.org/trusted-publishers/) on PyPI
+for this repository, the workflow `python.yml` and the environment `pypi`.
