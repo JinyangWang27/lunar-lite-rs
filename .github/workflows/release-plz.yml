@@ -29,6 +29,9 @@ jobs:
 
       - name: Run release-plz
         uses: release-plz/action@v0.5
+        with:
+          # Not one of the places release-plz looks in by itself.
+          config: .github/release-plz.toml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
