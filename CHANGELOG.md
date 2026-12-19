@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.2.0...v2.3.0) - 2026-12-19
+
+### Commits
+
+- make release-plz use its config, and correct stale docs ([#54](https://github.com/JinyangWang27/lunar-lite-rs/pull/54))
+- correct the first day of nine disputed months ([#53](https://github.com/JinyangWang27/lunar-lite-rs/pull/53))
+- check first days of months against the official histories ([#52](https://github.com/JinyangWang27/lunar-lite-rs/pull/52))
+- tidy .gitignore and ignore .DS_Store and _site ([#51](https://github.com/JinyangWang27/lunar-lite-rs/pull/51))
+- follow the historical calendar for lunar years 1-1911 ([#49](https://github.com/JinyangWang27/lunar-lite-rs/pull/49))
+- add a Concepts page, in English and Chinese ([#48](https://github.com/JinyangWang27/lunar-lite-rs/pull/48))
+- make the Pages site the project's site ([#47](https://github.com/JinyangWang27/lunar-lite-rs/pull/47))
+- publish accuracy pages to GitHub Pages ([#46](https://github.com/JinyangWang27/lunar-lite-rs/pull/46))
+- test against published calendars ([#45](https://github.com/JinyangWang27/lunar-lite-rs/pull/45))
+- Improve discoverability: PyPI badges, package metadata, Dependabot ([#42](https://github.com/JinyangWang27/lunar-lite-rs/pull/42))
+- add Python bindings ([#40](https://github.com/JinyangWang27/lunar-lite-rs/pull/40))
+
 ### Added
 
 - A test that checks lunar-lite against the official histories: 4,160
