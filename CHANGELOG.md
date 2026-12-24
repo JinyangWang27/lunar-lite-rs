@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.1](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.3.0...v2.3.1) - 2026-12-24
+
+### Commits
+
+- fix a clippy lint new in Rust 1.101 ([#58](https://github.com/JinyangWang27/lunar-lite-rs/pull/58))
+- bump the python group in /python with 2 updates ([#57](https://github.com/JinyangWang27/lunar-lite-rs/pull/57))
+- publish the Python package with each lunar-lite release ([#55](https://github.com/JinyangWang27/lunar-lite-rs/pull/55))
+
 ## [2.3.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.2.0...v2.3.0) - 2026-12-19
 
 ### Commits

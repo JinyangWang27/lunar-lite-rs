@@ -58,7 +58,7 @@ members = ["python"]
 # Shared with the Python package, so that each lunar-lite release on crates.io
 # has a PyPI release of the same version. release-plz updates it.
 [workspace.package]
-version = "2.3.0"
+version = "2.3.1"
 
 # Python wheels only (`tool.maturin.profile` in python/pyproject.toml).
 [profile.wheel]
