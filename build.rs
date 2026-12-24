@@ -143,7 +143,7 @@ fn decode(os: &str) -> String {
 
 fn assert_correction_digits(name: &str, value: &str) {
     assert!(
-        value.bytes().all(|b| matches!(b, b'0' | b'1' | b'2')),
+        value.bytes().all(|b| matches!(b, b'0'..=b'2')),
         "{name}: decoded corrections must contain only 0, 1, or 2"
     );
 }
