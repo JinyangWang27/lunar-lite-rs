@@ -149,6 +149,29 @@ assert_eq!(lunar_to_solar(first_day).unwrap(), SolarDate { year: 2023, month: 3,
 `lunar_to_solar` ignores the flag when that year has no such leap month. To
 reject these dates instead, call `validate_lunar_date` first.
 
+### Japan and Korea (UTC+9)
+
+Everything above is the Chinese calendar, on China time (UTC+8). Japan's old
+calendar (旧暦) and the modern Korean calendar follow the same rules at UTC+9,
+so some months start a day later there and a few leap months differ. The
+functions ending in `_utc9` answer in that calendar, for lunar years 1912–2100:
+
+```rust
+use lunar_lite::{LunarDate, SolarDate, leap_month_utc9, lunar_to_solar, lunar_to_solar_utc9};
+
+let new_year = LunarDate { year: 2027, month: 1, day: 1, is_leap_month: false };
+assert_eq!(lunar_to_solar(new_year).unwrap(), SolarDate { year: 2027, month: 2, day: 6 });
+assert_eq!(lunar_to_solar_utc9(new_year).unwrap(), SolarDate { year: 2027, month: 2, day: 7 });
+
+assert_eq!(leap_month_utc9(2017).unwrap(), Some(5)); // 6 in China
+```
+
+They are `solar_to_lunar_utc9`, `lunar_to_solar_utc9`, `leap_month_utc9` and
+`lunar_month_days_utc9`, in every build. A program that doesn't call them
+carries none of their data. No one decides Japan's old calendar any more, and
+its rule leaves the leap month of 2033 open: lunar-lite gives 閏11月, as in
+China and Korea ([details](https://docs.rs/lunar-lite/latest/lunar_lite/fn.leap_month_utc9.html)).
+
 ### Four pillars (四柱 / 八字)
 
 Pass a solar date and a 时辰 index from `time_index`:
@@ -184,6 +207,7 @@ against its output.
 | The 时辰 for a clock time | `time_index`, `time_index_to_branch`, `is_early_zi`, `is_late_zi` |
 | The exact time of 立春 (Start of Spring) | `li_chun_datetime` |
 | Every solar term, with its Chinese name | `SolarTerm`, `solar_term_datetime`, `solar_term_on`, `current_solar_term` |
+| The calendar of Japan or Korea | `solar_to_lunar_utc9`, `lunar_to_solar_utc9`, `leap_month_utc9`, `lunar_month_days_utc9` |
 | To check or clean up a lunar date | `validate_lunar_date`, `normalize_lunar_date` |
 | To read a lunar date written in Chinese | `str::parse::<LunarDate>`, `ParsedLunarDate` |
 
@@ -231,6 +255,7 @@ reason, and where the sources and the calendars of rival regimes disagree.
 | Solar terms, 1901–2100 | Compared with the Hong Kong Observatory's tables: 4,794 of the 4,800 dates match. The other six terms fall within 15 minutes of midnight, where the Observatory's ephemeris puts them on the neighbouring day. tyme4rs's calendar day differs from the Observatory in nine. |
 | 1–1911, historical calendar | A table of the historical calendar: [sanmiao](https://github.com/PotatoSinology/sanmiao)'s tables, where [Yuk Tung Liu's](https://ytliu0.github.io/ChineseCalendar/) agree on the first day and the month number (23,451 months). Every one of those months starts on the same day in lunar-lite. Where the two sources disagree (185 months), lunar-lite keeps the answer of its 2.2 model, except in nine months that other evidence settles. In the years when the first month was moved (改正朔: 9–23, 237–239, 690–700 and 762), lunar-lite numbers the months as usual, counting from the 寅 month, like Liu; the calendar of the time numbered them differently. |
 | 1–1911, official histories | 4,160 records of the form 某月某干支朔 from the 本纪 of 23 official histories, from 汉书 to 清史稿, are checked in a test: 3,923 (94.3%) match lunar-lite. Each of the other 237 is listed with a reason, such as another regime's calendar or a likely error in the text. See [the accuracy page](https://jinyangwang27.github.io/lunar-lite-rs/accuracy/historical/#checked-against-the-official-histories). |
+| 1912–2100, UTC+9 | The same model at UTC+9. All 347 new moons compared with the [National Astronomical Observatory of Japan](https://eco.mtk.nao.ac.jp/koyomi/) (its almanacs for 2004–2027, its calculator for 2033, 2057, 2074 and 2097) fall on the same day, one of them, in 2074, after a correction. All 1,718 months to the end of 2050 match the Korean calendar in [`korean-lunar-calendar`](https://pypi.org/project/korean-lunar-calendar/). |
 | Other years, 1–9999 | The astronomical model, computed on the fly. The further from today, the more it is an extrapolation and the less it is a historical record. |
 
 The model is adapted from [`tyme4rs`](https://github.com/6tail/tyme4rs).

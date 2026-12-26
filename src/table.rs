@@ -7,6 +7,11 @@
 //! with the documented corrections in `corrections.txt` applied; the test
 //! below re-derives the latter and fails if the two ever drift apart.
 //!
+//! The same calendar on Tokyo time (`src/utc9.rs`) uses this table too:
+//! `utc9_years.txt` has only the lunar years that differ. Nothing in the
+//! Chinese calendar's code refers to them, so a program that never asks for
+//! that calendar carries none of it.
+//!
 //! Lookups here are integer-only and allocation-free. Dates before 1582-10-15
 //! are Julian, as everywhere in lunar-lite.
 
@@ -14,7 +19,8 @@ use crate::{LunarDate, SolarDate};
 
 include!(concat!(env!("OUT_DIR"), "/lunar_table.rs"));
 
-/// One lunar year of the table.
+/// One lunar year of a table, Chinese ([`Self::get`]) or on Tokyo time
+/// ([`Self::get_utc9`]).
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct LunarYear {
     year: i32,
@@ -31,6 +37,22 @@ impl LunarYear {
             year,
             word: LUNAR_YEARS[(year - TABLE_FIRST_YEAR) as usize],
         })
+    }
+
+    /// The entry for `year` in the UTC+9 calendar, or `None` outside
+    /// `1912..=2100`. It is the Chinese year unless `utc9_years.txt` has its
+    /// own.
+    pub(crate) fn get_utc9(year: i32) -> Option<Self> {
+        if !(UTC9_FIRST_YEAR..=UTC9_LAST_YEAR).contains(&year) {
+            return None;
+        }
+        match UTC9_OWN_YEARS.binary_search(&((year - UTC9_FIRST_YEAR) as u8)) {
+            Ok(index) => Some(Self {
+                year,
+                word: UTC9_OWN_WORDS[index],
+            }),
+            Err(_) => Self::get(year),
+        }
     }
 
     pub(crate) fn leap_month(self) -> Option<u8> {
@@ -83,20 +105,48 @@ impl LunarYear {
         self.index_of(month, is_leap_month)
             .map(|index| self.days_at(index))
     }
+
+    /// The solar date of a lunar date of this year whose day is in range, or
+    /// `None` if that (leap) month does not exist this year.
+    pub(crate) fn solar_date(self, date: LunarDate) -> Option<SolarDate> {
+        let index = self.index_of(date.month, date.is_leap_month)?;
+        let before: i32 = (0..index).map(|i| self.days_at(i) as i32).sum();
+        Some(civil_from_days(
+            self.new_year() + before + date.day as i32 - 1,
+        ))
+    }
 }
 
 /// Converts a validated solar date, or returns `None` if it falls outside the
 /// lunar years the table covers.
 pub(crate) fn solar_to_lunar(date: SolarDate) -> Option<LunarDate> {
-    if date.year < TABLE_FIRST_YEAR || date.year > TABLE_LAST_YEAR + 1 {
+    solar_to_lunar_in(date, TABLE_FIRST_YEAR, TABLE_LAST_YEAR, LunarYear::get)
+}
+
+/// [`solar_to_lunar`] in the UTC+9 calendar.
+pub(crate) fn solar_to_lunar_utc9(date: SolarDate) -> Option<LunarDate> {
+    solar_to_lunar_in(date, UTC9_FIRST_YEAR, UTC9_LAST_YEAR, LunarYear::get_utc9)
+}
+
+/// Converts a validated solar date with the lunar years `first..=last` that
+/// `get` returns.
+#[inline(always)]
+fn solar_to_lunar_in(
+    date: SolarDate,
+    first: i32,
+    last: i32,
+    get: impl Fn(i32) -> Option<LunarYear>,
+) -> Option<LunarDate> {
+    if date.year < first || date.year > last + 1 {
         return None;
     }
     let day = days_from_civil(date.year, date.month, date.day);
     // Lunar New Year falls in Jan/Feb, so the lunar year is the solar year or
-    // the one before. Solar year 2151 can only belong to lunar year 2150.
-    let mut year = LunarYear::get(date.year.min(TABLE_LAST_YEAR))?;
+    // the one before. The solar year after the last can only belong to the
+    // last lunar year.
+    let mut year = get(date.year.min(last))?;
     if day < year.new_year() {
-        year = LunarYear::get(year.year - 1)?;
+        year = get(year.year - 1)?;
     }
     let mut offset = day - year.new_year();
     if offset >= year.total_days() {
@@ -127,12 +177,7 @@ pub(crate) fn solar_to_lunar(date: SolarDate) -> Option<LunarDate> {
 /// Converts a lunar date that `normalize_lunar_date` has already validated
 /// against this table, or returns `None` if its year is outside the table.
 pub(crate) fn lunar_to_solar(date: LunarDate) -> Option<SolarDate> {
-    let year = LunarYear::get(date.year)?;
-    let index = year.index_of(date.month, date.is_leap_month)?;
-    let before: i32 = (0..index).map(|i| year.days_at(i) as i32).sum();
-    Some(civil_from_days(
-        year.new_year() + before + date.day as i32 - 1,
-    ))
+    LunarYear::get(date.year)?.solar_date(date)
 }
 
 /// Day number of 1582-10-15, the first Gregorian date.
@@ -156,7 +201,7 @@ fn days_from_civil(year: i32, month: u8, day: u8) -> i32 {
 }
 
 /// Inverse of [`days_from_civil`].
-fn civil_from_days(days: i32) -> SolarDate {
+pub(crate) fn civil_from_days(days: i32) -> SolarDate {
     let (year, doy) = if days < GREGORIAN_REFORM {
         let z = days + 719_470;
         let y = (4 * z + 3) / 1_461;
@@ -177,6 +222,28 @@ fn civil_from_days(days: i32) -> SolarDate {
         month: month as u8,
         day: day as u8,
     }
+}
+
+/// Parses `corrections.txt` or `utc9_corrections.txt`: `(year, month, leap)` to
+/// the corrected first day and the astronomical backend's, which is in the
+/// comment.
+#[cfg(all(test, feature = "astronomical"))]
+pub(crate) fn month_corrections(
+    text: &str,
+) -> std::collections::BTreeMap<(i32, u8, bool), (i32, i32)> {
+    let days = |date: &str| {
+        let d: Vec<i32> = date.split('-').map(|x| x.parse().unwrap()).collect();
+        days_from_civil(d[0], d[1] as u8, d[2] as u8)
+    };
+    text.lines()
+        .filter(|line| !line.starts_with('#') && !line.trim().is_empty())
+        .map(|line| {
+            let (row, model) = line.split_once('#').expect("the backend's date");
+            let f: Vec<&str> = row.split_whitespace().collect();
+            let key = (f[0].parse().unwrap(), f[1].parse().unwrap(), f[2] == "1");
+            (key, (days(f[3]), days(model.trim())))
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -249,28 +316,9 @@ mod tests {
     #[test]
     fn table_matches_astronomical_backend_plus_corrections() {
         use crate::astronomical::lunar_month::LunarMonth;
-        use std::collections::BTreeMap;
         use std::fmt::Write as _;
 
-        let mut corrections = BTreeMap::new();
-        let days = |date: &str| {
-            let d: Vec<i32> = date.split('-').map(|x| x.parse().unwrap()).collect();
-            days_from_civil(d[0], d[1] as u8, d[2] as u8)
-        };
-        for line in include_str!("../data/lunar_table/corrections.txt").lines() {
-            let (line, model) = line.split_once('#').unwrap_or((line, ""));
-            if line.trim().is_empty() {
-                continue;
-            }
-            let f: Vec<&str> = line.split_whitespace().collect();
-            let key = (
-                f[0].parse::<i32>().unwrap(),
-                f[1].parse::<u8>().unwrap(),
-                f[2] == "1",
-            );
-            // The comment records what the astronomical backend said.
-            corrections.insert(key, (days(f[3]), days(model.trim())));
-        }
+        let corrections = month_corrections(include_str!("../data/lunar_table/corrections.txt"));
 
         // Month starts in calendar order for lunar years 1912..=2151.
         let mut starts: Vec<((i32, u8, bool), i32)> = Vec::new();

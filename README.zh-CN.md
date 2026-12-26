@@ -129,6 +129,22 @@ assert_eq!(lunar_to_solar(first_day).unwrap(), SolarDate { year: 2023, month: 3,
 
 如果那一年没有这个闰月，`lunar_to_solar` 会忽略闰月标志，按平月转换。想让这种日期报错，请先调用 `validate_lunar_date`。
 
+### 日本与韩国（UTC+9）
+
+以上都是中国农历，按北京时间（UTC+8）计算。日本旧历（旧暦）和现代韩历规则相同，但按 UTC+9 计日，所以有些月份晚一天开始，个别闰月也不同。以 `_utc9` 结尾的函数使用这部历法，支持农历 1912–2100 年：
+
+```rust
+use lunar_lite::{LunarDate, SolarDate, leap_month_utc9, lunar_to_solar, lunar_to_solar_utc9};
+
+let new_year = LunarDate { year: 2027, month: 1, day: 1, is_leap_month: false };
+assert_eq!(lunar_to_solar(new_year).unwrap(), SolarDate { year: 2027, month: 2, day: 6 });
+assert_eq!(lunar_to_solar_utc9(new_year).unwrap(), SolarDate { year: 2027, month: 2, day: 7 });
+
+assert_eq!(leap_month_utc9(2017).unwrap(), Some(5)); // 中国是闰六月
+```
+
+共四个函数：`solar_to_lunar_utc9`、`lunar_to_solar_utc9`、`leap_month_utc9` 和 `lunar_month_days_utc9`，两种构建都有；程序不调用它们，就不会带上它们的数据。日本旧历早已废止，没有机构再作裁定，按其规则定不出 2033 年闰哪个月；lunar-lite 与中国、韩国一样取闰十一月（[详见文档](https://docs.rs/lunar-lite/latest/lunar_lite/fn.leap_month_utc9.html)，英文）。
+
 ### 四柱（八字）
 
 传入公历日期和时辰索引，索引由 `time_index` 得到：
@@ -159,6 +175,7 @@ assert_eq!(pillars.monthly.branch(), EarthlyBranch::Shen);
 | 由钟表时间得到时辰 | `time_index`、`time_index_to_branch`、`is_early_zi`、`is_late_zi` |
 | 查立春的精确时刻 | `li_chun_datetime` |
 | 查任一节气及其名称 | `SolarTerm`、`solar_term_datetime`、`solar_term_on`、`current_solar_term` |
+| 用日本或韩国的历法 | `solar_to_lunar_utc9`、`lunar_to_solar_utc9`、`leap_month_utc9`、`lunar_month_days_utc9` |
 | 校验或规整农历日期 | `validate_lunar_date`、`normalize_lunar_date` |
 | 解析中文农历日期 | `str::parse::<LunarDate>`、`ParsedLunarDate` |
 
@@ -197,6 +214,7 @@ solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正�
 | 节气，1901–2100 年 | 与香港天文台对照表核对：4800 个日期中 4794 个一致。其余 6 个节气都在午夜前后 15 分钟内，天文台的历表把它们算到了相邻的一天。tyme4rs 按日计算的结果与天文台有 9 处不同。 |
 | 1–1911 年的历史历日 | 一张历史历日表：取 [sanmiao](https://github.com/PotatoSinology/sanmiao) 的历表中初一和月序都与[廖育栋](https://ytliu0.github.io/ChineseCalendar/index_chinese.html)的历表一致的月份，共 23451 个月，lunar-lite 每个月的初一都与之相同。两家不一致的 185 个月，沿用 lunar-lite 2.2 天文模型的结果，只有另有证据可定的 9 个月除外。改正朔的年份（9–23、237–239、690–700 和 762 年）当时的月序与平常不同，lunar-lite 和廖育栋一样，仍以建寅为正月编月序。 |
 | 1–1911 年，与正史核对 | 从 23 部正史（汉书至清史稿）本纪中抽出 4160 条「某月某干支朔」，在测试中逐条核对：3923 条（94.3%）与 lunar-lite 相同。其余 237 条各附原因列出，如其他政权的历法或疑似史文讹误。见[准确性页面](https://jinyangwang27.github.io/lunar-lite-rs/zh/accuracy/historical/)。 |
+| 1912–2100 年，UTC+9 | 同一天文模型，按 UTC+9 计日。与[日本国立天文台](https://eco.mtk.nao.ac.jp/koyomi/)核对的 347 个朔（2004–2027 年的历要项，以及其计算器给出的 2033、2057、2074 和 2097 年）都在同一天，其中 2074 年的一个经过更正。到 2050 年底的 1718 个月，都与 [`korean-lunar-calendar`](https://pypi.org/project/korean-lunar-calendar/) 里的韩历相同。 |
 | 1–9999 年的其余年份 | 由天文模型实时计算。离现在越远，结果越接近推算，不宜当作史料。 |
 
 天文模型改编自 [`tyme4rs`](https://github.com/6tail/tyme4rs)。公布的历书证明模型有误时，本库以历书为准：目前是 1916–1957 年间的 8 个月，模型与香港天文台的对照表差一天。例如 1954 年春节是 2 月 3 日，不是 2 月 4 日。这些月份和出处列在 [`corrections.txt`](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/data/lunar_table/corrections.txt) 里。
