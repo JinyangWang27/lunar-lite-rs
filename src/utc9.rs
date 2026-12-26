@@ -56,12 +56,10 @@ pub fn lunar_to_solar_utc9(date: LunarDate) -> Result<SolarDate, LunarError> {
         is_leap_month: date.is_leap_month && year.leap_month() == Some(date.month),
         ..date
     };
-    match year.month_days(date.month, date.is_leap_month) {
-        Some(days) if date.day <= days => year
-            .solar_date(date)
-            .ok_or_else(|| invalid_lunar_date(date)),
-        _ => Err(invalid_lunar_date(date)),
-    }
+    year.month_days(date.month, date.is_leap_month)
+        .filter(|&days| date.day <= days)
+        .and_then(|_| year.solar_date(date))
+        .ok_or_else(|| invalid_lunar_date(date))
 }
 
 /// Returns the leap month number of a lunar year in the calendar at UTC+9 (see
