@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The calendar at UTC+9, for Japan's old calendar (旧暦) and the modern Korean
+  calendar, in lunar years 1912–2100: `solar_to_lunar_utc9`,
+  `lunar_to_solar_utc9`, `leap_month_utc9` and `lunar_month_days_utc9`, with or
+  without the `astronomical` feature. 88 months start a day later than in
+  China, and the leap month differs in 2012, 2017 and 2099. Results are
+  checked against the National Astronomical Observatory of Japan and the
+  Korean calendar. The existing functions are still the Chinese calendar on
+  China time, and their results are unchanged.
+
 ## [2.3.1](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.3.0...v2.3.1) - 2026-12-24
 
 ### Commits

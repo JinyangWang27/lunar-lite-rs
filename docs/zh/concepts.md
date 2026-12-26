@@ -43,6 +43,14 @@ assert_eq!(lunar, LunarDate { year: 2024, month: 12, day: 29, is_leap_month: fal
 
 该年没有这个闰月时，`lunar_to_solar` 会忽略标志；`validate_lunar_date` 则把它当作错误。
 
+## 日本与韩国
+
+日本旧历（旧暦）和现代韩历规则相同，但按 UTC+9 计日，比中国早一小时。中国 23:00 到午夜之间的朔，在那里已是第二天，这个月就晚一天开始：2027 年春节是 2 月 6 日，韩国的설날和日本的旧正月则是 2 月 7 日。闰月也可能因此不同：2017 年中国是闰六月，按 UTC+9 是闰五月。
+
+本页其余内容都是中国农历。要用另一部历法，在农历 1912 至 2100 年内可调用 `solar_to_lunar_utc9`、`lunar_to_solar_utc9`、`leap_month_utc9` 和 `lunar_month_days_utc9`。`validate_lunar_date` 和 `normalize_lunar_date` 只按中国农历检查。
+
+日本旧历已经废止，没有公共机构再作裁定。按其传统规则定不出 2033 年闰哪个月，国立天文台[列出三种解法](https://eco.mtk.nao.ac.jp/koyomi/wiki/C2C0B1A2C2C0CDDBCEF12F2033C7AFCCE4C2EA.html)。lunar-lite 取第一种，即闰十一月，与中国和韩国相同。
+
 ## 二十四节气
 
 节气把太阳的运行路径分成 24 段，每段约 15 天，与四季对应。它们按节和中气交替出现：节（*jie*）开启一个节气月，中气（*zhongqi*）是月中的大节气。闰月只看中气，冬至是十一月的中气。

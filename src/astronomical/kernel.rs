@@ -433,6 +433,25 @@ impl AstronomicalKernel {
         t - Self::delta_t_days(t) + ONE_THIRD
     }
 
+    /// Clock time of new moon number `n` at the given UTC offset (in days), as
+    /// a day offset from J2000. Number 0 is the new moon of 2000-01-06.
+    ///
+    /// Always uses the full series: the calendar functions above only do so
+    /// near midnight in China.
+    #[cfg(test)]
+    pub(crate) fn new_moon_offset_at(n: i32, utc_offset: f64) -> f64 {
+        let t = Self::new_moon_longitude_alignment_time(n as f64 * PI_2) * 36525.0;
+        t - Self::delta_t_days(t) + utc_offset
+    }
+
+    /// Clock time at which the sun reaches longitude `30° * n`, like
+    /// [`Self::new_moon_offset_at`]. Number 12 is the March equinox of 2000.
+    #[cfg(test)]
+    pub(crate) fn mid_term_offset_at(n: i32, utc_offset: f64) -> f64 {
+        let t = Self::solar_apparent_longitude_time(n as f64 * PI / 6.0) * 36525.0;
+        t - Self::delta_t_days(t) + utc_offset
+    }
+
     /// Refines a cursory solar-term day offset `jd` to an accurate Julian-day
     /// offset, nudging by one term step if the first estimate lands on a
     /// neighbouring term.
