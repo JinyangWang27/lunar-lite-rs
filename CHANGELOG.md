@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.2](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.3.1...v2.3.2) - 2026-12-26
+
+### Commits
+
+- fill the gaps in the Chinese READMEs ([#59](https://github.com/JinyangWang27/lunar-lite-rs/pull/59))
+
 ## [2.3.1](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.3.0...v2.3.1) - 2026-12-24
 
 ### Commits
