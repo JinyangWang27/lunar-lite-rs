@@ -1,5 +1,7 @@
 # lunar-lite for Python
 
+**English** | [简体中文](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/python/README.zh-CN.md)
+
 [![PyPI Version](https://img.shields.io/pypi/v/lunar-lite.svg)](https://pypi.org/project/lunar-lite/)
 [![PyPI Downloads](https://img.shields.io/pepy/dt/lunar-lite.svg?label=pypi%20downloads)](https://pepy.tech/projects/lunar-lite)
 

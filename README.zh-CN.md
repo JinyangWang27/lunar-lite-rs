@@ -3,11 +3,13 @@
 [English](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/README.md) | **简体中文**
 
 [![Crates.io Version](https://img.shields.io/crates/v/lunar-lite.svg)](https://crates.io/crates/lunar-lite)
+[![PyPI Version](https://img.shields.io/pypi/v/lunar-lite.svg)](https://pypi.org/project/lunar-lite/)
 [![Docs.rs](https://img.shields.io/docsrs/lunar-lite.svg)](https://docs.rs/lunar-lite)
 [![CI](https://github.com/JinyangWang27/lunar-lite-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/JinyangWang27/lunar-lite-rs/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/JinyangWang27/lunar-lite-rs/branch/main/graph/badge.svg)](https://codecov.io/gh/JinyangWang27/lunar-lite-rs)
 [![MSRV](https://img.shields.io/crates/msrv/lunar-lite.svg)](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/Cargo.toml)
-[![Downloads](https://img.shields.io/crates/d/lunar-lite.svg)](https://crates.io/crates/lunar-lite)
+[![Crates.io Downloads](https://img.shields.io/crates/d/lunar-lite.svg?label=crates.io%20downloads)](https://crates.io/crates/lunar-lite)
+[![PyPI Downloads](https://img.shields.io/pepy/dt/lunar-lite.svg?label=pypi%20downloads)](https://pepy.tech/projects/lunar-lite)
 [![License](https://img.shields.io/crates/l/lunar-lite.svg)](LICENSE)
 
 又小又快的 Rust 农历库：公历与农历互转，正确处理闰月，并能推算干支纪年和四柱（八字）。
@@ -164,7 +166,11 @@ assert_eq!(pillars.monthly.branch(), EarthlyBranch::Shen);
 
 ## Python
 
-[Python 包](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/python/README.md)（英文）封装了本库，可直接传入 `datetime.date`，支持公元 1–9999 年：
+[Python 包](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/python/README.zh-CN.md)封装了本库，可直接传入 `datetime.date`，支持公元 1–9999 年。
+
+```sh
+pip install lunar-lite
+```
 
 ```python
 import datetime

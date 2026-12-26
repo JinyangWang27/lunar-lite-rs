@@ -43,5 +43,5 @@ solar_to_lunar(datetime.date(2024, 2, 10)).to_chinese_string()  # '甲辰年正�
 - [README](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/README.zh-CN.md#用法)
   里有更多示例：解析中文写的日期、节气、闰月和四柱。
 - 完整的 Rust API（包括每种错误情况）见 [docs.rs](https://docs.rs/lunar-lite)。
-- Python API 见 [Python 包的 README](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/python/README.md)（英文）。
+- Python API 见 [Python 包的 README](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/python/README.zh-CN.md)。
 - [lunar-lite 有多准？](accuracy/index.md)

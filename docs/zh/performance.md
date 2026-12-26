@@ -1,4 +1,4 @@
-<!-- 同样的数字也在 README.zh-CN.md 和 python/README.md 里：重新跑基准后要一起更新。 -->
+<!-- 同样的数字也在 README.zh-CN.md 和 python/README.zh-CN.md 里：重新跑基准后要一起更新。 -->
 
 # 性能与体积
 
