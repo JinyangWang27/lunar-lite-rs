@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.0](https://github.com/JinyangWang27/lunar-lite-rs/compare/v2.3.1...v2.4.0) - 2026-12-26
+
+### Commits
+
+- add the calendar at UTC+9 for Japan and Korea ([#61](https://github.com/JinyangWang27/lunar-lite-rs/pull/61))
+- fill the gaps in the Chinese READMEs ([#59](https://github.com/JinyangWang27/lunar-lite-rs/pull/59))
+
 ### Added
 
 - The calendar at UTC+9, for Japan's old calendar (旧暦) and the modern Korean
