@@ -77,6 +77,9 @@ The package is typed, and `help(lunar_lite)` documents every function.
 - **Lunar dates sort by field:** year, month, day, then leap month. In a year with
   a leap month, use `sorted(dates, key=lunar_to_solar)` for the order in time.
 - **Times are China Standard Time** (UTC+8), with no correction for longitude.
+- **The calendar is China's.** Japan and Korea count days at UTC+9, so some of
+  their months start a day later. The Rust crate has functions for that
+  calendar; this package does not have them yet.
 
 ## Range
 

@@ -75,6 +75,24 @@
 //! [`LunarError::LunarYearOutOfRange`]. Results inside the range are identical
 //! with or without the feature.
 //!
+//! # Japan and Korea: the calendar at UTC+9
+//!
+//! Everything above is the Chinese calendar, on China time (UTC+8). Japan's
+//! old calendar (旧暦) and the modern Korean calendar follow the same rules on
+//! their own clock, UTC+9. A new moon between 23:00 and midnight in China
+//! falls on the next day there, so some months start a day later and a few
+//! leap months move. [`solar_to_lunar_utc9`], [`lunar_to_solar_utc9`],
+//! [`leap_month_utc9`] and [`lunar_month_days_utc9`] answer in that calendar
+//! for lunar years `1912..=2100`, with or without the `astronomical` feature.
+//!
+//! Other functions that check or look up a lunar date, such as
+//! [`validate_lunar_date`] and [`normalize_lunar_date`], use the Chinese
+//! calendar.
+//!
+//! Japan abolished its old calendar, so no public body rules on it, and its
+//! traditional rule does not settle the leap month of 2033: see
+//! [`leap_month_utc9`].
+//!
 //! # Lunar month helpers
 //!
 //! `leap_month`, `has_leap_month`, `lunar_month_days`, and
@@ -165,6 +183,7 @@ mod solar_terms;
 mod stem_branch;
 mod table;
 mod time_index;
+mod utc9;
 
 pub use convert::{lunar_to_solar, solar_to_lunar};
 pub use date::{LunarDate, SolarDate};
@@ -188,3 +207,4 @@ pub use sexagenary::{StemBranch, lunar_year_branch, lunar_year_stem, lunar_year_
 pub use solar_term_datetime::{SolarTermDateTime, li_chun_datetime};
 pub use stem_branch::{EARTHLY_BRANCHES, EarthlyBranch, HEAVENLY_STEMS, HeavenlyStem};
 pub use time_index::{is_early_zi, is_late_zi, time_index, time_index_to_branch};
+pub use utc9::{leap_month_utc9, lunar_month_days_utc9, lunar_to_solar_utc9, solar_to_lunar_utc9};

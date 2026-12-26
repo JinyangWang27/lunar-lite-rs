@@ -32,7 +32,7 @@ test commands. To run ruff and mypy on each commit, install the hooks with
 
 | Directory | What it holds |
 |---|---|
-| [`data/lunar_table/`](data/lunar_table/README.md) | The 1–2150 table and the corrections. Its README explains how to add a correction and regenerate the table. |
+| [`data/lunar_table/`](data/lunar_table/README.md) | The 1–2150 table, the years that differ at UTC+9, and the corrections. Its README explains how to add a correction and regenerate the table. |
 | [`data/astronomical/`](data/astronomical/README.md) | Constants for the astronomical model. |
 
 A correction needs an independent, published calendar that supports it. To settle
@@ -47,6 +47,8 @@ regenerate them:
 | Fixtures | Command |
 |---|---|
 | `hko_*.csv`, `historical_months.csv` (Hong Kong Observatory, sanmiao), and `tools/historical-fixtures/data/` for the accuracy pages | `uv run tools/historical-fixtures/generate.py <download cache dir>` |
+| `kasi_lunar_months.csv` (the Korean calendar) | `uv run tools/utc9-fixtures/generate.py` |
+| `naoj_new_moons.csv` (National Astronomical Observatory of Japan) | transcribed by hand from the pages in its header |
 | `data/lunar_table/historical_years.txt` (the table for 1–1911, from `historical_months.csv`) | `uv run tools/historical-fixtures/table.py` |
 | `histories_shuo_exceptions.csv` (records in the official histories that differ from lunar-lite) | `uv run tools/histories-shuo/generate.py <download cache dir>` |
 | `snapshot_*.txt` (lunar-lite's own results, every year) | `LUNAR_LITE_REGENERATE_FIXTURES=1 cargo test --test snapshot` |

@@ -98,7 +98,7 @@ pub fn validate_lunar_date(date: LunarDate) -> Result<(), LunarError> {
     Ok(())
 }
 
-fn invalid_lunar_month_error(year: i32, month: u8, is_leap_month: bool) -> LunarError {
+pub(crate) fn invalid_lunar_month_error(year: i32, month: u8, is_leap_month: bool) -> LunarError {
     LunarError::InvalidLunarMonth {
         year,
         month,
@@ -106,7 +106,7 @@ fn invalid_lunar_month_error(year: i32, month: u8, is_leap_month: bool) -> Lunar
     }
 }
 
-fn invalid_lunar_date(date: LunarDate) -> LunarError {
+pub(crate) fn invalid_lunar_date(date: LunarDate) -> LunarError {
     LunarError::InvalidLunarDate {
         year: date.year,
         month: date.month,

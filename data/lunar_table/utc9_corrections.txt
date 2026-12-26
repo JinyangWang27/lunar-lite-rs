@@ -1,0 +1,13 @@
+# Month starts of the calendar at UTC+9 that differ from the astronomical
+# backend, in the format of corrections.txt.
+#
+# 2074's seventh month: the new moon is within a minute of midnight in Tokyo,
+# so its date depends on how much the earth's rotation will have slowed by
+# then (delta T), which nobody can predict that well. The backend assumes 126 s
+# and gets 23:59:26 on 22 August. The National Astronomical Observatory of
+# Japan expects 83.1 s and gives 00:00 on 23 August
+# (https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/cande/phenomena_fy.cgi, read
+# 2026-12-26). lunar-lite follows the Observatory.
+#
+# lunar_year month leap(0/1) first_day   # astronomical backend said
+2074 7 0 2074-08-23  # 2074-08-22

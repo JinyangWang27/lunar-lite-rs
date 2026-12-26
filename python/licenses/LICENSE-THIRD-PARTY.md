@@ -14,6 +14,11 @@ lunar table of the MIT-licensed project
 [`PotatoSinology/sanmiao`](https://github.com/PotatoSinology/sanmiao). It is not
 part of the published crate.
 
+The test fixture `tests/fixtures/kasi_lunar_months.csv` is derived from the
+calendar data in the MIT-licensed package
+[`korean-lunar-calendar`](https://pypi.org/project/korean-lunar-calendar/). It is
+not part of the published crate.
+
 The test fixture `tests/fixtures/histories_shuo_exceptions.csv`, and the
 records that `tests/histories_shuo.rs` checks, are drawn from the text of the
 official histories in the Hugging Face dataset
@@ -76,4 +81,28 @@ HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## usingsky/korean_lunar_calendar_py
+
+```
+Copyright (c) 2018-2026 Jinil Lee <usingsky@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```

@@ -8,11 +8,14 @@ Source data for the compact lunar-year table, which covers lunar years
 | `historical_years.txt` | Lunar years `1..=1911`, from the historical calendar. One row per lunar year: New Year's Day, the leap month, and every month's length. **Generated.** |
 | `lunar_years.txt` | Lunar years `1912..=2150`, in the same format, from the astronomical backend. **Generated.** |
 | `corrections.txt` | Month-start corrections applied on top of the astronomical backend, each with its source. |
+| `utc9_years.txt` | The calendar at UTC+9 (Japan, Korea), lunar years `1912..=2100`: only the 86 years that differ from `lunar_years.txt`, in the same format. **Generated.** |
+| `utc9_corrections.txt` | The same as `corrections.txt`, for the calendar at UTC+9. |
 
-`build.rs` checks both files (consecutive years, months of 29 or 30 days
+`build.rs` checks both Chinese files (consecutive years, months of 29 or 30 days
 except one of 28 in lunar year 236, every year starting where the previous one
 ended). It then packs each row into one `u32` in `$OUT_DIR/lunar_table.rs`,
-about 8.4 KiB in all. Nothing is read at runtime.
+about 8.4 KiB in all. The years at UTC+9 are a separate 0.4 KiB, checked the
+same way with the Chinese years filling the gaps. Nothing is read at runtime.
 
 ## The historical calendar
 
@@ -32,6 +35,34 @@ evidence. In the 改正朔 years (9–23, 237–239,
 numbered at the time. `tests/historical_calendar.rs` checks every month of the
 fixture against lunar-lite.
 
+## The calendar at UTC+9
+
+`utc9_years.txt` applies the rule of the modern Chinese calendar (GB/T
+33661-2017) to the backend's new moons and solar terms, with each one's day
+taken at UTC+9. It always uses the backend's full series. The calibration tables
+and shortcuts of the Chinese path are tuned to midnight in China.
+
+Between 1912 and 2100, no solar term falls close enough to midnight in Tokyo to
+matter: moving any that is within five minutes to the other side changes no
+month. New moons do matter, and these are the closest to midnight:
+
+| New moon, UTC+9 | ΔT assumed | |
+|---|---|---|
+| 2097-01-14 00:00:07 | 179 s | NAOJ expects 99.6 s and gives 00:01, the same day. |
+| 2074-08-22 23:59:26 | 126 s | NAOJ expects 83.1 s and gives 00:00 on the 23rd. Corrected to that. |
+| 2051-11-03 23:59:18 | 75 s | A later date needs ΔT to be 42 s shorter. |
+| 2005-12-02 00:00:55 | 65 s | NAOJ's almanac gives 00:01. |
+
+ΔT is how far the earth's rotation has fallen behind; for future years it is a
+forecast. The start of 2074's seventh month is a best guess.
+
+The range starts in 1912, like `lunar_years.txt`, and ends in 2100, where the
+Hong Kong Observatory's tables and the comparison with them end too. It uses
+the same rule for Japan and Korea. Japan's traditional rule (天保暦) also wants
+the equinoxes and solstices in the 2nd, 5th, 8th and 11th months; the unit test
+`utc9::tests::only_2033_breaks_the_japanese_rule` shows that this only matters
+in 2033.
+
 ## Regenerating
 
 `lunar_years.txt` is generated from the astronomical backend with
@@ -45,6 +76,11 @@ changing the backend or the corrections:
 LUNAR_LITE_REGENERATE_TABLE=1 cargo test --lib table::tests
 cargo test   # rebuild with the new data and verify
 ```
+
+`utc9_years.txt` is checked and regenerated the same way, by
+`utc9::tests::years_match_astronomical_backend_plus_corrections`: use
+`utc9::tests` in the first command. A year equal to its row in
+`lunar_years.txt` is left out, so regenerate it after that file.
 
 ## Adding a correction
 

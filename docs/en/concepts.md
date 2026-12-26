@@ -43,6 +43,14 @@ In 2023 the leap month is 闰二月, from 22 March to 19 April. The 春分 of 21
 
 `lunar_to_solar` ignores the flag when the year has no such leap month; `validate_lunar_date` reports it as an error.
 
+## Japan and Korea
+
+Japan's old calendar (旧暦) and the modern Korean calendar follow the same rules, but count days at UTC+9, an hour ahead of China. A new moon between 23:00 and midnight in China falls on the next day there, so the month starts a day later: Chinese New Year 2027 is 6 February, and the Korean New Year (설날) and Japan's 旧正月 are 7 February. That can also move a leap month: 2017 has 闰六月 in China and a leap fifth month at UTC+9.
+
+Everything else on this page is the Chinese calendar. For the other one, in lunar years 1912 to 2100, use `solar_to_lunar_utc9`, `lunar_to_solar_utc9`, `leap_month_utc9` and `lunar_month_days_utc9`. `validate_lunar_date` and `normalize_lunar_date` check dates in the Chinese calendar only.
+
+Japan abolished its old calendar, and no public body rules on it. Its traditional rule cannot settle the leap month of 2033, for which the National Astronomical Observatory of Japan [describes three solutions](https://eco.mtk.nao.ac.jp/koyomi/wiki/C2C0B1A2C2C0CDDBCEF12F2033C7AFCCE4C2EA.html). lunar-lite follows the first, 閏11月, which is also the answer in China and Korea.
+
 ## The 24 solar terms
 
 The solar terms (节气) divide the sun's path into 24 steps of about 15 days, which follow the seasons. They alternate between 节 (*jie*), which start a solar month, and 中气 (*zhongqi*), the major terms in its middle. Only the 中气 matter for leap months, and the 冬至 is the 中气 of the 11th month.
