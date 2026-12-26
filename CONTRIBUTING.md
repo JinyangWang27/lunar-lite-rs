@@ -18,7 +18,8 @@ CI also tests on Windows and macOS, checks that the library builds with Rust
 packaged crate.
 
 The Rust examples in `README.md` and `README.zh-CN.md` run as doctests with the
-default features. When you change one README, update the other.
+default features. When you change one README, update the other. The same goes for
+`python/README.md` and `python/README.zh-CN.md`.
 
 ## Python bindings
 

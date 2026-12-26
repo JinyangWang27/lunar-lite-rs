@@ -2,6 +2,8 @@
 
 **English** | [简体中文](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/README.zh-CN.md)
 
+又小又快的农历库，支持 Rust 与 Python：公历与农历互转，正确处理闰月，并能推算节气、干支纪年和四柱（八字）。[查看中文说明](https://github.com/JinyangWang27/lunar-lite-rs/blob/main/README.zh-CN.md)。
+
 [![Crates.io Version](https://img.shields.io/crates/v/lunar-lite.svg)](https://crates.io/crates/lunar-lite)
 [![PyPI Version](https://img.shields.io/pypi/v/lunar-lite.svg)](https://pypi.org/project/lunar-lite/)
 [![Docs.rs](https://img.shields.io/docsrs/lunar-lite.svg)](https://docs.rs/lunar-lite)
